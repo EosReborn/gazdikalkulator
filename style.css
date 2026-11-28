@@ -640,3 +640,8 @@ html.lock { overflow: hidden; }
 .imp dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .imp a { color: var(--primary); }
 @media (max-width: 560px) { .imp { grid-template-columns: 1fr; gap: 2px; } .imp dd { margin-bottom: 10px; } }
+.credit-logo { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; display: block; background: #05070d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
+.credit-text { flex: 1; min-width: 200px; }
+.credit { justify-content: flex-start; }
+.credit-cta { margin-left: auto; }
+@media (max-width: 640px) { .credit-cta { margin-left: 0; flex-basis: 100%; } }
