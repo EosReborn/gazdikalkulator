@@ -399,7 +399,7 @@
   }
   $("#exportJson").addEventListener("click", function () {
     if (!events.length) return toast("Nincs mit menteni.");
-    download("gondozo-mentes.json", "application/json", JSON.stringify(events, null, 2));
+    download("gondozo-mentes.json", "application/json", JSON.stringify({ version: 2, pets: pets, events: events }, null, 2));
   });
   $("#importJsonBtn").addEventListener("click", function () { $("#importJson").click(); });
   $("#importJson").addEventListener("change", function (e) {
@@ -407,8 +407,19 @@
     var r = new FileReader();
     r.onload = function () {
       try {
-        var arr = JSON.parse(r.result), added = 0;
+        var data = JSON.parse(r.result), added = 0;
+        // régi formátum: csak események tömbje; új: { pets, events }
+        var arr = Array.isArray(data) ? data : data && data.events;
         if (!Array.isArray(arr)) throw new Error("bad");
+        if (data && Array.isArray(data.pets)) {
+          data.pets.forEach(function (x) {
+            if (!x || typeof x.name !== "string" || !x.name.trim() || petByName(x.name)) return;
+            pets.push({ id: uid(), name: x.name.trim().slice(0, 40), species: x.species === "cat" ? "cat" : "dog",
+              breed: String(x.breed || "").slice(0, 40), birth: /^\d{4}-\d{2}-\d{2}$/.test(x.birth || "") ? x.birth : "",
+              color: COLORS[pets.length % COLORS.length] });
+          });
+          savePets();
+        }
         arr.forEach(function (x) {
           if (!x || typeof x.pet !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return;
           var ev = {
@@ -420,7 +431,7 @@
             note: String(x.note || "").slice(0, 300)
           };
           var dup = events.some(function (o) { return o.pet === ev.pet && o.type === ev.type && o.date === ev.date && o.time === ev.time; });
-          if (!dup) { events.push(ev); added++; }
+          if (!dup) { ensurePet(ev.pet, ev.species); events.push(ev); added++; }
         });
         save(); refreshAll(); toast(added + " esemény betöltve ✔");
       } catch (err) { toast("Ez a fájl nem olvasható be."); }
