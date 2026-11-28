@@ -440,7 +440,7 @@
   }
   $("#exportJson").addEventListener("click", function () {
     if (!events.length && !pets.length && !weights.length) return toast("Nincs mit menteni.");
-    download("gondozo-mentes.json", "application/json", JSON.stringify({ version: 3, pets: pets, events: events, weights: weights }, null, 2));
+    download("gazdikucko-mentes.json", "application/json", JSON.stringify({ version: 3, pets: pets, events: events, weights: weights }, null, 2));
   });
   $("#importJsonBtn").addEventListener("click", function () { $("#importJson").click(); });
   $("#importJson").addEventListener("change", function (e) {
@@ -501,7 +501,7 @@
   }
   $("#exportIcs").addEventListener("click", function () {
     if (!events.length) return toast("Előbb vegyél fel egy eseményt.");
-    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kutya es Macska Gondozo//HU", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Kutya & Macska Gondozó"];
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GazdiKucko//HU", "CALSCALE:GREGORIAN", "X-WR-CALNAME:GazdiKuckó"];
     events.forEach(function (ev) {
       var d = ev.date.replace(/-/g, "");
       var summary = (ev.species === "cat" ? "🐱 " : "🐶 ") + ev.pet + ": " + ev.type;
@@ -521,7 +521,7 @@
       L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(summary), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT");
     });
     L.push("END:VCALENDAR");
-    download("gondozo-naptar.ics", "text/calendar", L.map(fold).join("\r\n") + "\r\n");
+    download("gazdikucko-naptar.ics", "text/calendar", L.map(fold).join("\r\n") + "\r\n");
     toast("Nyisd meg a letöltött fájlt, és add hozzá a naptáradhoz.");
   });
 
@@ -1014,7 +1014,7 @@
     else if (scrollPlan) $("#planPanel").scrollIntoView({ block: "start" });
     else if (scrollTool) $(scrollTool).scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
-    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "Kutya & Macska Gondozó";
+    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "GazdiKuckó";
   }
   window.addEventListener("hashchange", route);
 
