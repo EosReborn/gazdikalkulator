@@ -23,65 +23,81 @@
   }
 
   /* =====================================================
-     MIT EHET?
+     MIT EHET? ÉS MÉRGEZŐ NÖVÉNYEK (közös böngésző)
      ===================================================== */
-  var STATUS_LABEL = { ok: "Adható", kis: "Módjával", tilos: "Veszélyes" };
   var STATUS_ORDER = { tilos: 0, kis: 1, ok: 2 };
-  var foodState = { animal: "dog", status: "all", q: "" };
+  var STATUS_ICON = { ok: "🟢 ", kis: "🟡 ", tilos: "🔴 " };
 
-  var foods = window.FOODS.map(function (r) {
-    return { name: r[0], emoji: r[1], group: r[2],
-      dog: { s: r[3], n: r[4] }, cat: { s: r[5], n: r[6] }, key: norm(r[0] + " " + r[2]) };
-  });
+  function makeBrowser(data, cfg, sel) {
+    var rows = data.map(function (r) {
+      return { name: r[0], emoji: r[1], group: r[2],
+        dog: { s: r[3], n: r[4] }, cat: { s: r[5], n: r[6] }, key: norm(r[0] + " " + r[2]) };
+    });
+    var st = { animal: "dog", status: "all", q: "", group: "" };
+    var groups = [];
+    rows.forEach(function (r) { if (groups.indexOf(r.group) === -1) groups.push(r.group); });
+    groups.sort(function (a, b) { return a.localeCompare(b, "hu"); });
+    var gsel = $(sel.group);
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Minden kategória"; gsel.appendChild(o0);
+    groups.forEach(function (g) { var o = document.createElement("option"); o.value = g; o.textContent = g; gsel.appendChild(o); });
 
-  function renderFoods() {
-    var list = $("#foodList");
-    list.textContent = "";
-    var q = norm(foodState.q.trim());
-    var a = foodState.animal;
-    var items = foods.filter(function (f) {
-      if (foodState.status !== "all" && f[a].s !== foodState.status) return false;
-      return !q || f.key.indexOf(q) !== -1;
-    });
-    items.sort(function (x, y) {
-      return STATUS_ORDER[x[a].s] - STATUS_ORDER[y[a].s] || x.name.localeCompare(y.name, "hu");
-    });
-    $("#count").textContent = items.length + " találat";
-    if (!items.length) {
-      list.appendChild(el("li", "empty", "Nincs találat. Ha nem vagy biztos benne, inkább ne add, és kérdezd meg az állatorvosodat."));
-      return;
+    function render() {
+      var list = $(sel.list); list.textContent = "";
+      var q = norm(st.q.trim()), a = st.animal;
+      var items = rows.filter(function (f) {
+        if (st.status !== "all" && f[a].s !== st.status) return false;
+        if (st.group && f.group !== st.group) return false;
+        return !q || f.key.indexOf(q) !== -1;
+      });
+      items.sort(function (x, y) {
+        return STATUS_ORDER[x[a].s] - STATUS_ORDER[y[a].s] || x.name.localeCompare(y.name, "hu");
+      });
+      $(sel.count).textContent = items.length + " találat";
+      if (!items.length) { list.appendChild(el("li", "empty", cfg.empty)); return; }
+      items.forEach(function (f) {
+        var d = f[a];
+        var li = el("li", "food " + d.s);
+        var h = el("h3");
+        h.appendChild(el("span", "emoji", f.emoji));
+        h.appendChild(el("span", null, f.name));
+        li.appendChild(h);
+        li.appendChild(el("span", "badge " + d.s, STATUS_ICON[d.s] + cfg.labels[d.s]));
+        li.appendChild(el("p", null, d.n));
+        list.appendChild(li);
+      });
     }
-    items.forEach(function (f) {
-      var d = f[a];
-      var li = el("li", "food " + d.s);
-      var h = el("h3");
-      h.appendChild(el("span", "emoji", f.emoji));
-      h.appendChild(el("span", null, f.name));
-      li.appendChild(h);
-      li.appendChild(el("span", "badge " + d.s, ({ ok: "🟢 ", kis: "🟡 ", tilos: "🔴 " })[d.s] + STATUS_LABEL[d.s]));
-      li.appendChild(el("p", null, d.n));
-      list.appendChild(li);
+    function setAnimal(a) {
+      st.animal = a;
+      $$(sel.seg + " button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.animal === a)); });
+      render();
+    }
+    $(sel.q).addEventListener("input", function (e) { st.q = e.target.value; render(); });
+    gsel.addEventListener("change", function () { st.group = gsel.value; render(); });
+    $$(sel.seg + " button").forEach(function (b) { b.addEventListener("click", function () { setAnimal(b.dataset.animal); }); });
+    $$(sel.chips + " button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        st.status = b.dataset.status;
+        $$(sel.chips + " button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        render();
+      });
     });
+    render();
+    return { setAnimal: setAnimal, focus: function () { $(sel.q).focus(); } };
   }
-  function setAnimal(a) {
-    foodState.animal = a;
-    $$("#animalSeg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.animal === a)); });
-    renderFoods();
-  }
-  $("#q").addEventListener("input", function (e) { foodState.q = e.target.value; renderFoods(); });
-  $$("#animalSeg button").forEach(function (b) {
-    b.addEventListener("click", function () { setAnimal(b.dataset.animal); });
-  });
-  $$("#statusChips button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      foodState.status = b.dataset.status;
-      $$("#statusChips button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      renderFoods();
-    });
-  });
+
+  var foodBrowser = makeBrowser(window.FOODS, {
+    labels: { ok: "Adható", kis: "Módjával", tilos: "Veszélyes" },
+    empty: "Nincs találat. Ha nem vagy biztos benne, inkább ne add, és kérdezd meg az állatorvosodat."
+  }, { q: "#q", seg: "#animalSeg", chips: "#statusChips", list: "#foodList", count: "#count", group: "#groupSel" });
+
+  var plantBrowser = makeBrowser(window.PLANTS, {
+    labels: { ok: "Nem mérgező", kis: "Enyhén mérgező", tilos: "Mérgező" },
+    empty: "Nincs találat. Ha nem vagy biztos a növényben, kezeld mérgezőnek, és kérdezd meg az állatorvosodat."
+  }, { q: "#pq", seg: "#pAnimalSeg", chips: "#pStatusChips", list: "#plantList", count: "#pCount", group: "#pGroupSel" });
+
   $("#searchBtn").addEventListener("click", function () {
     location.hash = "#food";
-    setTimeout(function () { $("#q").focus(); }, 50);
+    setTimeout(function () { foodBrowser.focus(); }, 50);
   });
 
   /* =====================================================
@@ -677,14 +693,50 @@
   }
 
   /* =====================================================
+     MÉRGEZÉS – SAJÁT TELEFONSZÁMOK
+     ===================================================== */
+  var CKEY = "gondozoContacts.v1";
+  var cform = $("#contactForm");
+  function cleanPhone(s) { return String(s || "").replace(/[^0-9+() -]/g, "").trim().slice(0, 25); }
+  function loadContacts() {
+    try { var c = JSON.parse(localStorage.getItem(CKEY) || "{}"); return c && typeof c === "object" ? c : {}; }
+    catch (e) { return {}; }
+  }
+  function renderContacts() {
+    var c = loadContacts(), row = $("#callRow"); row.textContent = "";
+    [["vet", "Állatorvosom"], ["er", "Ügyelet"]].forEach(function (k) {
+      var phone = cleanPhone(c[k[0] + "Phone"]);
+      if (!phone) return;
+      var name = String(c[k[0] + "Name"] || k[1]).slice(0, 40);
+      var a = el("a", "callbtn", "📞 " + name + ": " + phone);
+      a.href = "tel:" + phone.replace(/[^0-9+]/g, "");
+      row.appendChild(a);
+    });
+    if (!row.children.length) row.appendChild(el("p", "muted small", "Ments el előre az állatorvosod és az ügyelet számát az alábbi „Saját telefonszámaim” résznél, hogy vészhelyzetben egy kattintással hívhasd."));
+    cform.vetName.value = c.vetName || ""; cform.vetPhone.value = c.vetPhone || "";
+    cform.erName.value = c.erName || ""; cform.erPhone.value = c.erPhone || "";
+  }
+  cform.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var c = {
+      vetName: cform.vetName.value.trim().slice(0, 40), vetPhone: cleanPhone(cform.vetPhone.value),
+      erName: cform.erName.value.trim().slice(0, 40), erPhone: cleanPhone(cform.erPhone.value)
+    };
+    try { localStorage.setItem(CKEY, JSON.stringify(c)); toast("Elmentve ✔"); }
+    catch (err) { toast("Nem sikerült menteni a böngészőbe."); }
+    renderContacts();
+  });
+  renderContacts();
+
+  /* =====================================================
      OLDALVÁLTÁS (hash alapú)
      ===================================================== */
-  var VIEWS = ["home", "food", "health", "cal", "tips"];
+  var VIEWS = ["home", "food", "plants", "health", "cal", "tips", "poison"];
   function route() {
     var h = (location.hash || "#home").slice(1);
     var focusForm = false, scrollPlan = false;
     if (h === "plan") { h = "health"; scrollPlan = true; }
-    if (h === "food-dog" || h === "food-cat") { setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
+    if (h === "food-dog" || h === "food-cat") { foodBrowser.setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }
     if (VIEWS.indexOf(h) === -1) h = "home";
     VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== h; });
@@ -696,12 +748,11 @@
     if (focusForm) { form.pet.focus({ preventScroll: true }); form.scrollIntoView({ block: "center" }); }
     else if (scrollPlan) $("#planPanel").scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
-    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "Kutya & Macska Gondozó";
+    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "Kutya & Macska Gondozó";
   }
   window.addEventListener("hashchange", route);
 
   /* ---------- indulás ---------- */
-  renderFoods();
   resetForm();
   refreshAll();
   route();

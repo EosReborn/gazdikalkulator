@@ -24,10 +24,12 @@
     <nav class="nav" id="nav" aria-label="Főmenü">
       <a href="#home" data-view="home"><span aria-hidden="true">🏠</span>Kezdőlap</a>
       <a href="#food" data-view="food"><span aria-hidden="true">🍖</span>Mit ehet?</a>
+      <a href="#plants" data-view="plants"><span aria-hidden="true">🌿</span>Növények</a>
       <a href="#health" data-view="health"><span aria-hidden="true">🛡️</span>Egészség &amp; Oltások</a>
       <a href="#cal" data-view="cal"><span aria-hidden="true">📅</span>Naptár</a>
       <a href="#tips" data-view="tips"><span aria-hidden="true">💡</span>Tippek</a>
     </nav>
+    <a class="sos" href="#poison">🚨 <span>Mérgezés?</span></a>
     <button class="searchBtn" id="searchBtn" aria-label="Étel keresése">🔍</button>
   </div>
 </header>
@@ -115,6 +117,7 @@
     <h1 class="vtitle">Mit ehet a kutya és a macska?</h1>
     <div class="alert" role="note">
       ⚠️ <strong>Mérgezés gyanúja esetén azonnal hívd az állatorvosodat vagy az ügyeletet!</strong>
+      <a href="#poison">Mit tegyek? →</a>
       A lista tájékoztató jellegű, nem helyettesíti az állatorvosi tanácsot.
     </div>
     <div class="toolbar">
@@ -123,6 +126,7 @@
         <button data-animal="dog" aria-pressed="true">🐶 Kutya</button>
         <button data-animal="cat" aria-pressed="false">🐱 Macska</button>
       </div>
+      <select id="groupSel" class="groupSel" aria-label="Kategória"></select>
     </div>
     <div class="chips" id="statusChips" role="group" aria-label="Szűrés státusz szerint">
       <button data-status="all" aria-pressed="true">Mind</button>
@@ -211,6 +215,7 @@
 
     <article class="panel warn">
       <h2>🚨 Mikor menj azonnal állatorvoshoz?</h2>
+      <p><a href="#poison"><strong>Mérgezés gyanúja? Lépésről lépésre útmutató →</strong></a></p>
       <ul class="plain">
         <li>Ismételt hányás vagy hasmenés, különösen ha vér van benne, vagy több mint egy napig tart</li>
         <li>Nehéz légzés, köhögés, kék vagy sápadt íny</li>
@@ -359,6 +364,126 @@
     </div>
   </section>
 
+  <!-- ============ MÉRGEZŐ NÖVÉNYEK ============ -->
+  <section id="view-plants" class="view" hidden>
+    <h1 class="vtitle">Mérgező növények</h1>
+    <div class="alert" role="note">
+      ⚠️ Ha az állatod megrágott egy növényt, és nem vagy biztos a fajában, <strong>kezeld mérgezőnek</strong>, és hívd az állatorvost. Vidd magaddal a növény egy darabját vagy egy fotót. <a href="#poison">Mit tegyek? →</a>
+    </div>
+    <div class="toolbar">
+      <input id="pq" class="qinput" type="search" placeholder="Keress növényt, pl. liliom, aloé…" aria-label="Növény keresése" autocomplete="off">
+      <div class="seg" id="pAnimalSeg" role="group" aria-label="Állat">
+        <button data-animal="dog" aria-pressed="true">🐶 Kutya</button>
+        <button data-animal="cat" aria-pressed="false">🐱 Macska</button>
+      </div>
+      <select id="pGroupSel" class="groupSel" aria-label="Kategória"></select>
+    </div>
+    <div class="chips" id="pStatusChips" role="group" aria-label="Szűrés státusz szerint">
+      <button data-status="all" aria-pressed="true">Mind</button>
+      <button data-status="ok" aria-pressed="false">🟢 Nem mérgező</button>
+      <button data-status="kis" aria-pressed="false">🟡 Enyhén mérgező</button>
+      <button data-status="tilos" aria-pressed="false">🔴 Mérgező</button>
+    </div>
+    <p id="pCount" class="muted" aria-live="polite"></p>
+    <ul id="plantList" class="foods"></ul>
+  </section>
+
+  <!-- ============ MÉRGEZÉS GYANÚJA ============ -->
+  <section id="view-poison" class="view" hidden>
+    <h1 class="vtitle">🚨 Mérgezés gyanúja? Ezt tedd most</h1>
+
+    <article class="panel warn sos-panel">
+      <h2>1. Hívd az állatorvost vagy az ügyeletet azonnal</h2>
+      <p>Ne várd meg a tüneteket. Sok méreg (pl. xilit, szőlő, patkányméreg, liliom) tünetei csak később jelentkeznek, de addigra a kár már megtörtént.</p>
+      <div id="callRow" class="callrow"></div>
+      <a class="addBtn inline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/%C3%A1llatorvosi+%C3%BCgyelet">📍 Állatorvosi ügyelet a közelben (térkép)</a>
+      <details class="contacts">
+        <summary>📞 Saját telefonszámaim mentése (csak ebben a böngészőben tárolódik)</summary>
+        <form id="contactForm" autocomplete="off">
+          <div class="row2">
+            <label>Állatorvosom neve <input name="vetName" maxlength="40" placeholder="pl. Dr. Kovács"></label>
+            <label>Telefonszám <input name="vetPhone" type="tel" maxlength="25" placeholder="+36 …"></label>
+          </div>
+          <div class="row2">
+            <label>Ügyelet neve <input name="erName" maxlength="40" placeholder="pl. Éjszakai ügyelet"></label>
+            <label>Telefonszám <input name="erPhone" type="tel" maxlength="25" placeholder="+36 …"></label>
+          </div>
+          <button type="submit" class="primary">Mentés</button>
+        </form>
+      </details>
+    </article>
+
+    <div class="two">
+      <article class="panel">
+        <h2>✅ Ezt tedd</h2>
+        <ol class="plain">
+          <li>Vidd el az állatot a méreg közeléből, és szedd ki a szájából, ami még benne van.</li>
+          <li>Állapítsd meg, mit, mennyit és mikor evett. Őrizd meg a csomagolást, a növényt vagy a hányadékot.</li>
+          <li>Hívd az állatorvost vagy az ügyeletet, és kövesd az utasítását.</li>
+          <li>Becsüld meg az állat testsúlyát: a veszélyt a mennyiség és a súly aránya dönti el.</li>
+          <li>Vidd az állatot az orvoshoz a csomagolással együtt. Közben tartsd melegen és nyugodtan.</li>
+        </ol>
+      </article>
+      <article class="panel">
+        <h2>⛔ Ezt ne tedd</h2>
+        <ul class="plain">
+          <li><strong>Ne hánytass magadtól</strong> (sóval, szódával, hidrogén-peroxiddal, ujjal). Rosszat tehet, és bizonyos mérgeknél (pl. maró anyagok) veszélyes. Csak az állatorvos utasítására.</li>
+          <li>Ne adj tejet, olajat vagy más házi „ellenszert”.</li>
+          <li>Ne várd meg a tüneteket.</li>
+          <li>Ne adj emberi gyógyszert.</li>
+          <li>Ne hagyd egyedül, ha rosszul van.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="two">
+      <article class="panel">
+        <h2>📝 Ezt mondd el az állatorvosnak</h2>
+        <ul class="plain">
+          <li>Faj, kor, testsúly</li>
+          <li>Mit evett, mennyit és mikor</li>
+          <li>Milyen tüneteket látsz és mióta</li>
+          <li>Mit adtál be vagy tettél már</li>
+          <li>Van-e ismert betegsége, szed-e gyógyszert</li>
+          <li>Kéznél legyen a csomagolás a hatóanyaglistával</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h2>🩺 Gyakori jelek</h2>
+        <ul class="plain">
+          <li>Hányás, nyáladzás, hasmenés (akár véres)</li>
+          <li>Remegés, rángás, roham</li>
+          <li>Bágyadtság, tántorgás, aluszékonyság</li>
+          <li>Nehéz légzés, szapora szívverés</li>
+          <li>Sápadt, kék vagy sárga íny</li>
+          <li>Vizelési zavar, sötét vizelet</li>
+        </ul>
+      </article>
+    </div>
+
+    <article class="panel">
+      <h2>☠️ Gyakori mérgek: mire számíts?</h2>
+      <div class="tblwrap">
+        <table class="tbl poisontbl">
+          <thead><tr><th>Anyag</th><th>Jellemző jelek és időzítés</th><th>Teendő</th></tr></thead>
+          <tbody>
+            <tr><td>Csokoládé, kakaó</td><td>Hányás, nyugtalanság, szapora szívverés, remegés, órákkal később is.</td><td>Hívd az állatorvost. A mennyiség és a fajta (főzőcsoki, sötét) számít.</td></tr>
+            <tr><td>Xilit (cukormentes termékek)</td><td>Hányás, gyengeség, roham, akár fél–egy órán belül. Májkárosodás később.</td><td>Azonnal állatorvoshoz.</td></tr>
+            <tr><td>Szőlő, mazsola</td><td>Hányás, aluszékonyság. Vesekárosodás 1–3 napon belül.</td><td>Azonnal hívd az állatorvost, tünetek nélkül is.</td></tr>
+            <tr><td>Hagymafélék</td><td>Gyengeség, sápadt íny, sötét vizelet, a tünetek napokkal később is jöhetnek.</td><td>Jelezd az állatorvosnak, ha jól is néz ki.</td></tr>
+            <tr><td>Liliom (macska)</td><td>Hányás, étvágytalanság, majd vesekárosodás.</td><td>Azonnal, mert az első órák számítanak.</td></tr>
+            <tr><td>Fagyálló (etilénglikol)</td><td>Részegségszerű tünetek, majd veseelégtelenség.</td><td>Azonnal állatorvoshoz, kis mennyiség is életveszélyes.</td></tr>
+            <tr><td>Patkányméreg</td><td>Vérzés (orr, száj, vér a székletben, sápadtság), napokkal később.</td><td>Azonnal, tünetek nélkül is. Vidd a csomagolást.</td></tr>
+            <tr><td>Emberi gyógyszerek</td><td>Hányás, véres hányás vagy széklet, vese- és májkárosodás.</td><td>Azonnal. A paracetamol macskának különösen veszélyes.</td></tr>
+            <tr><td>Kutyáknak szánt bolhaszer macskán</td><td>Remegés, nyáladzás, roham.</td><td>Azonnal telefon az állatorvosnak, ő mondja meg a teendőt (pl. lemosás).</td></tr>
+            <tr><td>Nikotin (cigi, e-cigi)</td><td>Nyáladzás, hányás, remegés.</td><td>Azonnal állatorvoshoz.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Az időzítések tájékoztató jellegűek. Ez az oldal nem helyettesíti az állatorvost.</p>
+      <p><a href="#food">🍖 Mit ehet?</a> · <a href="#plants">🌿 Mérgező növények</a></p>
+    </article>
+  </section>
 </main>
 
 <footer class="foot">
@@ -370,6 +495,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="data/foods.js"></script>
+<script src="data/plants.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

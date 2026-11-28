@@ -267,3 +267,20 @@ label input, label select, label textarea { display: block; width: 100%; margin-
 .plantbl input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand); }
 #planAdd { margin-top: 8px; }
 .foot .primary { margin: 6px 0; }
+
+/* ---------- mérgezés, növények ---------- */
+.sos { background: var(--tilos); color: #fff; text-decoration: none; font-weight: 700; font-size: .85rem; padding: 8px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.sos:hover { filter: brightness(1.1); }
+.nav a { padding: 7px 10px; }
+.groupSel { padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.qinput { flex: 1 1 240px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 1.05rem; }
+.alert a { font-weight: 700; color: var(--tilos); }
+.sos-panel { margin-bottom: 14px; }
+.callrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.callbtn { display: inline-block; background: var(--tilos); color: #fff; text-decoration: none; font-weight: 700; padding: 12px 18px; border-radius: 14px; }
+.contacts { margin-top: 14px; }
+.contacts summary { cursor: pointer; font-weight: 600; }
+.contacts form { margin-top: 10px; }
+ol.plain { padding-left: 22px; }
+.poisontbl td:first-child { width: 22%; }
+@media (max-width: 800px) { .sos span { display: none; } }
