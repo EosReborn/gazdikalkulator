@@ -8,6 +8,7 @@
 - **Oltási könyv**: az elvégzett oltások és féregtelenítések nyilvántartása (készítmény, szériaszám, állatorvos, következő esedékesség), PDF-be menthető vagy kinyomtatható.
 - **Naptár**: oltások, féregtelenítés, állatorvosi időpontok több állatra, `.ics` exporttal a telefon naptárába.
 - **Eszközök**: etetési adag kalkulátor és testsúlykövetés diagrammal.
+- **Megosztás**: egy-egy étel, növény vagy az oldal megosztása a telefon beépített megosztó felületén (vagy vágólapra másolással), közvetlen hivatkozással a találatra.
 - **Gyors kereső**: a kezdőlapon és a fejlécben (Ctrl/Cmd+K vagy `/`), ételekre, növényekre és oldalakra.
 - **Személyes kezdőlap**: az állatok következő eseménye és utolsó testsúlya.
 - **Megjelenés**: világos, sötét vagy automatikus téma (a böngészőben tárolva).

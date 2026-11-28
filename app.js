@@ -119,7 +119,11 @@
         var bd = el("span", "badge " + d.s);
         bd.appendChild(el("i", "sdot " + d.s));
         bd.appendChild(document.createTextNode(cfg.labels[d.s]));
-        head.appendChild(bd);
+        var right = el("span", "fright"); right.appendChild(bd);
+        var sh = el("button", "shbtn"); sh.type = "button"; sh.appendChild(icon("share"));
+        sh.title = "Megosztás"; sh.setAttribute("aria-label", "Megosztás: " + f.name);
+        sh.addEventListener("click", function () { shareItem(cfg.slug, a, f, d, cfg.labels); });
+        right.appendChild(sh); head.appendChild(right);
         body.appendChild(head);
         body.appendChild(el("p", null, d.n));
         li.appendChild(body);
@@ -154,6 +158,7 @@
 
   var foodBrowser = makeBrowser(window.FOODS, {
     labels: { ok: "Adható", kis: "Módjával", tilos: "Veszélyes" },
+    slug: "food",
     popular: ["Csokoládé", "Szőlő és mazsola", "Vöröshagyma", "Fokhagyma", "Xilit (nyírfacukor)", "Avokádó", "Főtt csont (csirke, sertés)",
       "Sárgarépa", "Alma (mag nélkül)", "Főtt csirkehús", "Főtt tojás", "Tej", "Sajt", "Banán", "Natúr joghurt"],
     empty: "Nincs találat. Ha nem vagy biztos benne, inkább ne add, és kérdezd meg az állatorvosodat."
@@ -161,6 +166,7 @@
 
   var plantBrowser = makeBrowser(window.PLANTS, {
     labels: { ok: "Nem mérgező", kis: "Enyhén mérgező", tilos: "Mérgező" },
+    slug: "plants",
     popular: ["Liliom (Lilium, nap-liliom)", "Leander (oleander)", "Aloé vera", "Filodendron, monstera", "Aranyliána (Pothos)",
       "Mikulásvirág (Poinsettia)", "Tulipán", "Nárcisz", "Azálea, rododendron", "Szágópálma (Cycas)", "Karácsonyfa (fenyő)",
       "Rózsa", "Orchidea (Phalaenopsis)", "Zöldike (Chlorophytum)", "Macskafű, macskamenta"],
@@ -1690,6 +1696,45 @@
   });
 
   /* =====================================================
+     MEGOSZTÁS (Web Share, vágólap tartalékkal)
+     ===================================================== */
+  function pageUrl(hash) { return location.origin + location.pathname + (hash || ""); }
+  function copyText(text) {
+    var done = function () { toast("Másolva a vágólapra ✔"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt("Másold ki a szöveget:", text); });
+    } else window.prompt("Másold ki a szöveget:", text);
+  }
+  function shareData(data) {
+    var fallback = (data.text ? data.text + "\n" : "") + data.url;
+    if (navigator.share) {
+      navigator.share(data).catch(function (err) { if (!err || err.name !== "AbortError") copyText(fallback); });
+    } else copyText(fallback);
+  }
+  function shareItem(slug, animal, f, d, labels) {
+    var who = animal === "cat" ? "macska" : "kutya";
+    shareData({
+      title: f.name + " (" + who + ") – GazdiKuckó",
+      text: f.name + " (" + who + "): " + labels[d.s] + ". " + d.n,
+      url: pageUrl("#" + slug + "/" + animal + "/" + encodeURIComponent(f.name))
+    });
+  }
+  $("#shareSite").addEventListener("click", function () {
+    shareData({
+      title: "GazdiKuckó",
+      text: "Minden, ami a boldog tappancsokhoz kell: mit ehet a kutya és a macska, oltási terv, naptár. Ingyenes, regisztráció nélkül.",
+      url: pageUrl("")
+    });
+  });
+  $("#sharePoison").addEventListener("click", function () {
+    shareData({
+      title: "Mérgezés gyanúja? – GazdiKuckó",
+      text: "Mérgezés gyanúja esetén azonnal hívd az állatorvost vagy az ügyeletet. Lépésről lépésre útmutató:",
+      url: pageUrl("#poison")
+    });
+  });
+
+  /* =====================================================
      MOBIL MENÜ: "Több" lap
      ===================================================== */
   function closeSheet() { $("#moreSheet").hidden = true; $("#moreBtn").setAttribute("aria-expanded", "false"); }
@@ -1721,6 +1766,14 @@
     if (h === "plan") { h = "health"; scrollPlan = true; }
     if (h === "privacy" || h === "terms" || h === "impressum") { scrollTool = "#sec-" + h; h = "legal"; }
     if (h === "feed" || h === "weight") { scrollTool = h === "feed" ? "#feedPanel" : "#weightPanel"; h = "tools"; }
+    var dl = h.split("/");
+    if ((dl[0] === "food" || dl[0] === "plants") && dl.length >= 3) {
+      var dbr = dl[0] === "food" ? foodBrowser : plantBrowser, dname = dl.slice(2).join("/");
+      try { dname = decodeURIComponent(dname); } catch (e) {}
+      dbr.setAnimal(dl[1] === "cat" ? "cat" : "dog");
+      dbr.setQuery(dname);
+      h = dl[0];
+    }
     if (h === "food-dog" || h === "food-cat") { foodBrowser.setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }
     if (h === "cal-pet") { h = "cal"; openPetNew = true; }
