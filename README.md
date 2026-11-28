@@ -5,6 +5,7 @@
 - **Mit ehet?** és **Növények**: kereshető, szűrhető lista arról, mi biztonságos és mi veszélyes a kutyának és a macskának.
 - **Mérgezés gyanúja**: lépésről lépésre útmutató, saját telefonszámok mentésével.
 - **Egészség & Oltások**: oltási és féregtelenítési terv generátor a születési dátumból.
+- **Oltási könyv**: az elvégzett oltások és féregtelenítések nyilvántartása (készítmény, szériaszám, állatorvos, következő esedékesség), PDF-be menthető vagy kinyomtatható.
 - **Naptár**: oltások, féregtelenítés, állatorvosi időpontok több állatra, `.ics` exporttal a telefon naptárába.
 - **Eszközök**: etetési adag kalkulátor és testsúlykövetés diagrammal.
 - **Gyors kereső**: a kezdőlapon és a fejlécben (Ctrl/Cmd+K vagy `/`), ételekre, növényekre és oldalakra.
