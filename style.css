@@ -239,3 +239,31 @@ label input, label select, label textarea { display: block; width: 100%; margin-
   .cards4 { grid-template-columns: 1fr; }
   .tile { min-height: 0; }
 }
+
+/* ---------- állatprofilok, színes események ---------- */
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc, var(--brand)); margin-right: 6px; vertical-align: middle; }
+.petlist { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.pet { display: flex; gap: 6px; align-items: stretch; }
+.pchip { flex: 1; text-align: left; display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); background: var(--surface2); border-radius: 12px; padding: 8px 12px; font-weight: 600; }
+.pchip .dot { width: 12px; height: 12px; margin: 0; flex-shrink: 0; }
+.pchip[aria-pressed="true"] { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, var(--surface)); }
+.mini-act { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 0 10px; font-size: 1rem; }
+.mini-act:hover { background: var(--surface2); }
+.petform { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.petform h4 { margin: 0 0 8px; }
+.day .ev { background: color-mix(in srgb, var(--pc, var(--brand)) 22%, var(--surface)); border-left: 3px solid var(--pc, var(--brand)); color: var(--text); }
+.day.sel .ev { background: color-mix(in srgb, var(--pc, var(--brand)) 22%, var(--surface)); }
+
+/* ---------- oltási terv ---------- */
+.plan { margin-bottom: 14px; }
+.planform { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; margin-bottom: 12px; }
+.planform label { margin: 0; }
+.planform .primary { height: 42px; }
+.tblwrap { overflow-x: auto; }
+.plantbl td:first-child, .plantbl th:first-child { width: 36px; }
+.plantbl td:nth-child(2) { width: 22%; white-space: nowrap; }
+.plantbl td:nth-child(3) { width: 22%; font-weight: 600; }
+.plantbl tr.past td { color: var(--muted); }
+.plantbl input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand); }
+#planAdd { margin-top: 8px; }
+.foot .primary { margin: 6px 0; }

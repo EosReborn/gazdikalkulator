@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kutya & Macska Gondozó – mit ehet, oltások, naptár</title>
 <meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, oltási tudnivalók, naptár emlékeztetőkkel és praktikus tippek.">
+<meta name="theme-color" content="#f08a24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gondozó">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -135,6 +141,39 @@
       ℹ️ Az alábbiak általános irányelvek. A pontos oltási és féregtelenítési rendet mindig az állatorvosoddal egyeztesd, mert az az állat korától, egészségi állapotától és az oltóanyagtól függ.
     </div>
 
+    <article class="panel plan" id="planPanel">
+      <h2>📋 Oltási és féregtelenítési terv</h2>
+      <p class="muted small">Add meg az állat születési dátumát, és kiszámoljuk, mikor jön az első és az ismétlő oltás, a féregtelenítés és a veszettség elleni oltás. A kijelölt tételeket egy kattintással felveheted a naptárba.</p>
+      <form id="planForm" class="planform" autocomplete="off">
+        <label>Mentett állat
+          <select id="planPet"></select>
+        </label>
+        <label>Név
+          <input id="planName" maxlength="40" placeholder="pl. Bodri">
+        </label>
+        <label>Faj
+          <select id="planSpecies">
+            <option value="dog">🐶 Kutya</option>
+            <option value="cat">🐱 Macska</option>
+          </select>
+        </label>
+        <label>Születési dátum
+          <input id="planBirth" type="date" required>
+        </label>
+        <button type="submit" class="primary">Terv készítése</button>
+      </form>
+      <div id="planOut" hidden>
+        <div class="tblwrap">
+          <table class="tbl plantbl">
+            <thead><tr><th></th><th>Mikor</th><th>Mi</th><th>Megjegyzés</th></tr></thead>
+            <tbody id="planBody"></tbody>
+          </table>
+        </div>
+        <p class="muted small">Ez általános javaslat, nem orvosi előírás. Az oltóanyag és az állat állapota szerint az állatorvos eltérhet tőle, ezért a tényleges időpontokat mindig vele egyeztesd. A már elmúlt egyszeri tételek alapból nincsenek kijelölve (ha ezeket már elvégezték, nem kell felvenni).</p>
+        <button type="button" id="planAdd" class="primary">📅 Kijelöltek felvétele a naptárba</button>
+      </div>
+    </article>
+
     <div class="two">
       <article class="panel">
         <h2>🐶 Kutya</h2>
@@ -209,6 +248,39 @@
       </div>
 
       <div>
+        <div class="card" id="petsCard">
+          <h3>Állataim</h3>
+          <ul id="petList" class="petlist"></ul>
+          <p id="petEmpty" class="muted small">Még nincs állatod felvéve. Add meg a nevét és a születési dátumát, és az oldal kiszámolja az oltási tervét.</p>
+          <p id="petHint" class="muted small" hidden>Rákattintva egy állat nevére, csak az ő eseményei látszanak. Újra kattintva minden megjelenik.</p>
+          <button type="button" id="petAddBtn" class="ghost">+ Új állat</button>
+          <form id="petForm" class="petform" hidden autocomplete="off">
+            <h4 id="petFormTitle">Új állat</h4>
+            <label>Név
+              <input name="name" required maxlength="40" placeholder="pl. Bodri">
+            </label>
+            <div class="row2">
+              <label>Faj
+                <select name="species">
+                  <option value="dog">🐶 Kutya</option>
+                  <option value="cat">🐱 Macska</option>
+                </select>
+              </label>
+              <label>Születési dátum <span class="muted">(nem kötelező)</span>
+                <input name="birth" type="date">
+              </label>
+            </div>
+            <label>Fajta <span class="muted">(nem kötelező)</span>
+              <input name="breed" maxlength="40" placeholder="pl. keverék">
+            </label>
+            <div class="btns wrap-btns">
+              <button type="submit" class="primary">Mentés</button>
+              <button type="button" id="petCancel" class="ghost">Mégse</button>
+              <button type="button" id="petDelete" class="ghost" hidden>Törlés</button>
+            </div>
+          </form>
+        </div>
+
         <form id="evForm" class="card" autocomplete="off">
           <h3 id="formTitle">Új emlékeztető</h3>
           <label>Állat neve
@@ -291,6 +363,8 @@
 
 <footer class="foot">
   <p>Az oldalon található információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Kétség esetén kérdezd meg az állatorvosodat.</p>
+  <button id="installBtn" class="primary" hidden>📲 Telepítés a telefonra</button>
+  <p id="iosHint" class="small" hidden>📲 iPhone-on: koppints a Megosztás gombra (⬆️), majd „Főképernyőhöz adás”.</p>
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

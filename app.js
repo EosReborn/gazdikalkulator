@@ -107,6 +107,42 @@
   var selected = null;     // "YYYY-MM-DD"
   var editingId = null;
 
+  /* --- állatprofilok --- */
+  var PKEY = "gazdiSegedPets.v1";
+  var COLORS = ["#e8743b", "#3b8fe8", "#2fa56a", "#a05fd0", "#d6a21e", "#d6477a", "#2fa7b8", "#7a8a3b"];
+  var pets = loadPets();
+  var petFilter = null;    // állat neve, ha szűrünk
+  var editingPet = null;   // szerkesztett állat id-je
+  function uid() { return String(Date.now()) + Math.random().toString(36).slice(2, 6); }
+  function loadPets() {
+    try { var a = JSON.parse(localStorage.getItem(PKEY) || "[]"); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function savePets() { try { localStorage.setItem(PKEY, JSON.stringify(pets)); } catch (e) {} }
+  function petByName(n) {
+    n = String(n).trim().toLowerCase();
+    return pets.filter(function (p) { return p.name.toLowerCase() === n; })[0];
+  }
+  function ensurePet(name, species) {
+    var p = petByName(name);
+    if (!p) {
+      p = { id: uid(), name: name.trim(), species: species === "cat" ? "cat" : "dog", breed: "", birth: "", color: COLORS[pets.length % COLORS.length] };
+      pets.push(p); savePets();
+    }
+    return p;
+  }
+  function petColor(ev) { var p = petByName(ev.pet); return p ? p.color : "#e8743b"; }
+  function visible(ev) { return !petFilter || ev.pet === petFilter; }
+  function ageText(birth) {
+    if (!birth) return "";
+    var b = parse(birth), t = today();
+    var months = (t.getFullYear() - b.getFullYear()) * 12 + t.getMonth() - b.getMonth() - (t.getDate() < b.getDate() ? 1 : 0);
+    if (months < 0) return "";
+    return months < 12 ? months + " hónapos" : Math.floor(months / 12) + " éves";
+  }
+  // a korábban csak névvel felvett eseményekhez létrehozzuk az állatprofilt
+  events.forEach(function (ev) { if (ev && ev.pet) ensurePet(ev.pet, ev.species); });
+
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -152,16 +188,17 @@
     return null;
   }
   // { "YYYY-MM-DD": [esemény, ...] } egy adott hónapra
-  function monthMap(y, m) {
+  function monthMap(y, m, all) {
     var first = new Date(y, m, 1), last = new Date(y, m + 1, 0), map = {};
     events.forEach(function (ev) {
+      if (!all && !visible(ev)) return;
       occurrences(ev, first, last).forEach(function (d) { var k = ymd(d); (map[k] = map[k] || []).push(ev); });
     });
     return map;
   }
-  function upcomingRows() {
+  function upcomingRows(all) {
     var t = today(), rows = [];
-    events.forEach(function (ev) { var n = nextOccurrence(ev, t); if (n) rows.push({ ev: ev, d: n }); });
+    events.forEach(function (ev) { if (!all && !visible(ev)) return; var n = nextOccurrence(ev, t); if (n) rows.push({ ev: ev, d: n }); });
     rows.sort(function (a, b) { return a.d - b.d; });
     return rows;
   }
@@ -208,6 +245,7 @@
       note: form.note.value.trim().slice(0, 300)
     };
     if (!ev.pet || !/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) return;
+    var pp = ensurePet(ev.pet, ev.species); ev.pet = pp.name; ev.species = pp.species;
     if (editingId) events = events.map(function (x) { return x.id === editingId ? ev : x; });
     else events.push(ev);
     save();
@@ -241,7 +279,11 @@
 
   function eventItem(ev, date, showDate) {
     var li = el("li");
-    li.appendChild(el("div", "t", (ev.species === "cat" ? "🐱 " : "🐶 ") + ev.pet + ": " + ev.type));
+    var tt = el("div", "t");
+    var dot = el("i", "dot"); dot.style.setProperty("--pc", petColor(ev));
+    tt.appendChild(dot);
+    tt.appendChild(document.createTextNode((ev.species === "cat" ? "🐱 " : "🐶 ") + ev.pet + ": " + ev.type));
+    li.appendChild(tt);
     var meta = [];
     if (showDate && date) meta.push(fmt(date) + (ev.time ? " " + ev.time : ""));
     else if (ev.time) meta.push(ev.time);
@@ -276,7 +318,9 @@
       b.type = "button";
       b.setAttribute("aria-label", fmt(d) + (list.length ? ", " + list.length + " esemény" : ""));
       b.appendChild(el("span", "n", String(day)));
-      list.slice(0, 2).forEach(function (ev) { b.appendChild(el("span", "ev", ev.pet + ": " + ev.type)); });
+      list.slice(0, 2).forEach(function (ev) {
+        var s = el("span", "ev", ev.pet + ": " + ev.type); s.style.setProperty("--pc", petColor(ev)); b.appendChild(s);
+      });
       if (list.length > 2) b.appendChild(el("span", "more", "+" + (list.length - 2)));
       (function (key) { b.addEventListener("click", function () { selectDay(key); }); })(k);
       grid.appendChild(b);
@@ -291,7 +335,7 @@
     var wrap = $("#dayDialogWrap");
     if (!selected) { wrap.hidden = true; return; }
     var d = parse(selected), items = [];
-    events.forEach(function (ev) { if (occurrences(ev, d, d).length) items.push(ev); });
+    events.forEach(function (ev) { if (visible(ev) && occurrences(ev, d, d).length) items.push(ev); });
     $("#dayTitle").textContent = fmt(d);
     var ul = $("#dayList"); ul.textContent = "";
     if (!items.length) ul.appendChild(el("li", "meta", "Erre a napra nincs esemény. Az űrlapon felvehetsz egyet."));
@@ -313,7 +357,7 @@
     var last = new Date(y, m + 1, 0);
     var offset = (new Date(y, m, 1).getDay() + 6) % 7;
     for (var i = 0; i < offset; i++) grid.appendChild(el("span"));
-    var map = monthMap(y, m), tkey = ymd(today());
+    var map = monthMap(y, m, true), tkey = ymd(today());
     for (var day = 1; day <= last.getDate(); day++) {
       var k = ymd(new Date(y, m, day));
       var b = el("button", (k === tkey ? "today " : "") + (map[k] ? "has" : ""), String(day));
@@ -323,7 +367,7 @@
       grid.appendChild(b);
     }
     var ul = $("#miniUpcoming"); ul.textContent = "";
-    var rows = upcomingRows().slice(0, 3);
+    var rows = upcomingRows(true).slice(0, 3);
     if (!rows.length) ul.appendChild(el("li", null, "Még nincs emlékeztető. Add hozzá az első oltást!"));
     rows.forEach(function (r) {
       var li = el("li");
@@ -339,7 +383,7 @@
   $("#miniPrev").addEventListener("click", function () { miniView = new Date(miniView.getFullYear(), miniView.getMonth() - 1, 1); renderMini(); });
   $("#miniNext").addEventListener("click", function () { miniView = new Date(miniView.getFullYear(), miniView.getMonth() + 1, 1); renderMini(); });
 
-  function refreshAll() { refreshPetNames(); renderGrid(); renderDay(); renderUpcoming(); renderMini(); }
+  function refreshAll() { refreshPetNames(); renderPets(); refreshPlanPets(); renderGrid(); renderDay(); renderUpcoming(); renderMini(); }
 
   $("#prev").addEventListener("click", function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderGrid(); });
   $("#next").addEventListener("click", function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderGrid(); });
@@ -423,12 +467,212 @@
   });
 
   /* =====================================================
+     ÁLLATOK (profilok, szűrés)
+     ===================================================== */
+  var petForm = $("#petForm");
+  function renderPets() {
+    var ul = $("#petList"); ul.textContent = "";
+    $("#petEmpty").hidden = pets.length > 0;
+    $("#petHint").hidden = pets.length < 2;
+    pets.forEach(function (p) {
+      var li = el("li", "pet");
+      var chip = el("button", "pchip");
+      chip.type = "button";
+      chip.style.setProperty("--pc", p.color);
+      chip.setAttribute("aria-pressed", String(petFilter === p.name));
+      chip.appendChild(el("i", "dot"));
+      var age = ageText(p.birth);
+      chip.appendChild(el("span", null, (p.species === "cat" ? "🐱 " : "🐶 ") + p.name + (age ? " · " + age : "")));
+      chip.addEventListener("click", function () {
+        petFilter = petFilter === p.name ? null : p.name;
+        renderPets(); renderGrid(); renderDay(); renderUpcoming();
+      });
+      var plan = el("button", "mini-act", "📋"); plan.type = "button";
+      plan.title = "Oltási terv"; plan.setAttribute("aria-label", p.name + " oltási terve");
+      plan.addEventListener("click", function () { openPlanFor(p); });
+      var edit = el("button", "mini-act", "✎"); edit.type = "button";
+      edit.title = "Szerkesztés"; edit.setAttribute("aria-label", p.name + " szerkesztése");
+      edit.addEventListener("click", function () { openPetForm(p); });
+      li.appendChild(chip); li.appendChild(plan); li.appendChild(edit);
+      ul.appendChild(li);
+    });
+  }
+  function openPetForm(p) {
+    editingPet = p ? p.id : null;
+    petForm.reset();
+    if (p) { petForm.name.value = p.name; petForm.species.value = p.species; petForm.birth.value = p.birth || ""; petForm.breed.value = p.breed || ""; }
+    $("#petFormTitle").textContent = p ? "Állat szerkesztése" : "Új állat";
+    $("#petDelete").hidden = !p;
+    petForm.birth.max = ymd(today());
+    petForm.hidden = false; $("#petAddBtn").hidden = true;
+    petForm.name.focus();
+  }
+  function closePetForm() { petForm.hidden = true; $("#petAddBtn").hidden = false; editingPet = null; }
+  $("#petAddBtn").addEventListener("click", function () { openPetForm(null); });
+  $("#petCancel").addEventListener("click", closePetForm);
+  petForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = petForm.name.value.trim().slice(0, 40);
+    if (!name) return;
+    var clash = petByName(name);
+    if (clash && clash.id !== editingPet) { toast("Már van ilyen nevű állatod."); return; }
+    var sp = petForm.species.value === "cat" ? "cat" : "dog";
+    if (editingPet) {
+      var p = pets.filter(function (x) { return x.id === editingPet; })[0];
+      var old = p.name;
+      p.name = name; p.species = sp; p.birth = petForm.birth.value; p.breed = petForm.breed.value.trim().slice(0, 40);
+      events.forEach(function (ev) { if (ev.pet === old) { ev.pet = name; ev.species = sp; } });
+      if (petFilter === old) petFilter = name;
+      save();
+    } else {
+      pets.push({ id: uid(), name: name, species: sp, birth: petForm.birth.value, breed: petForm.breed.value.trim().slice(0, 40), color: COLORS[pets.length % COLORS.length] });
+    }
+    savePets(); closePetForm(); refreshAll(); toast("Elmentve ✔");
+  });
+  $("#petDelete").addEventListener("click", function () {
+    var p = pets.filter(function (x) { return x.id === editingPet; })[0];
+    if (!p) return;
+    if (!confirm("Törlöd ezt az állatot: " + p.name + "? Az összes eseménye is törlődik.")) return;
+    events = events.filter(function (ev) { return ev.pet !== p.name; });
+    pets = pets.filter(function (x) { return x.id !== p.id; });
+    if (petFilter === p.name) petFilter = null;
+    save(); savePets(); closePetForm(); refreshAll();
+  });
+  // az eseményűrlapon egy meglévő név beírásakor átvesszük a faját
+  form.pet.addEventListener("change", function () {
+    var p = petByName(form.pet.value);
+    if (p) form.species.value = p.species;
+  });
+
+  /* =====================================================
+     OLTÁSI ÉS FÉREGTELENÍTÉSI TERV
+     ===================================================== */
+  var planCurrent = [];
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function buildPlan(sp, b) {
+    var cat = sp === "cat";
+    var young = cat ? "kiscica" : "kölyök";
+    var W = function (w) { return addDays(b, w * 7); };
+    var Mo = function (n) { return addMonths(b, n); };
+    var r = [];
+    [2, 4, 6, 8, 10, 12].forEach(function (w) {
+      r.push({ type: "Féregtelenítés", d: W(w), rep: "none", note: young.charAt(0).toUpperCase() + young.slice(1) + "-féregtelenítés (" + w + " hetes kor)" });
+    });
+    [4, 5, 6].forEach(function (n) {
+      r.push({ type: "Féregtelenítés", d: Mo(n), rep: "none", note: "Havonta 6 hónapos korig (" + n + " hónapos kor)" });
+    });
+    r.push({ type: "Féregtelenítés", d: Mo(9), rep: "3m", note: "Felnőttként kb. 3 havonta" });
+    r.push({ type: "Kombinált oltás", d: W(cat ? 9 : 8), rep: "none",
+      note: "1. kombinált oltás" + (cat ? " (macska-parvovírus, calici-, herpeszvírus)" : " (szopornyica, parvovírus, májgyulladás, légúti betegségek)") });
+    r.push({ type: "Kombinált oltás", d: W(12), rep: "none",
+      note: "2. (ismétlő) kombinált oltás" + (cat ? "" : ". Az állatorvos 16 hetesen harmadikat is javasolhat") });
+    r.push({ type: "Veszettség elleni oltás", d: W(12), rep: "yearly",
+      note: "Első veszettség elleni oltás, utána évente" + (cat ? " (macskáknál nem mindig kötelező, de ajánlott)" : " (Magyarországon kutyáknak kötelező)") });
+    r.push({ type: "Kombinált oltás", d: Mo(12), rep: "yearly", note: "Éves emlékeztető oltás" });
+    r.push({ type: "Kullancs / bolha elleni szer", d: W(8), rep: "monthly", note: "Nézd meg a szer minimális korát és testsúly-határát!" });
+    r.push({ type: "Állatorvosi kontroll", d: Mo(6), rep: "none", note: "Kontroll, ivartalanítás megbeszélése" });
+    r.sort(function (x, y) { return x.d - y.d; });
+    return r;
+  }
+  function renderPlan() {
+    var bs = $("#planBirth").value;
+    if (!bs) return;
+    var rows = buildPlan($("#planSpecies").value, parse(bs)), t = today();
+    rows.forEach(function (r) {
+      r.next = r.rep !== "none" ? nextOccurrence({ date: ymd(r.d), repeat: r.rep }, t) : r.d;
+    });
+    // a megjelenített (következő) dátum szerint rendezünk
+    rows.sort(function (x, y) { return (x.next || x.d) - (y.next || y.d); });
+    var tb = $("#planBody"); tb.textContent = "";
+    rows.forEach(function (r, i) {
+      var recurring = r.rep !== "none";
+      var next = r.next;
+      var past = !recurring && r.d < t;
+      var tr = el("tr", past ? "past" : "");
+      var c0 = el("td"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !past; cb.dataset.i = String(i);
+      cb.setAttribute("aria-label", r.type + " felvétele, " + fmt(next || r.d));
+      c0.appendChild(cb); tr.appendChild(c0);
+      tr.appendChild(el("td", null, fmt(next || r.d) + (past ? " (elmúlt)" : "")));
+      tr.appendChild(el("td", null, r.type));
+      tr.appendChild(el("td", null, r.note + (recurring ? " · ismétlődik " + REPEAT_LABEL[r.rep] : "")));
+      tb.appendChild(tr);
+    });
+    planCurrent = rows;
+    $("#planOut").hidden = false;
+  }
+  function refreshPlanPets() {
+    var sel = $("#planPet"), prev = sel.value;
+    sel.textContent = "";
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Másik (kézi megadás)"; sel.appendChild(o0);
+    pets.forEach(function (p) {
+      var o = document.createElement("option"); o.value = p.id;
+      o.textContent = (p.species === "cat" ? "🐱 " : "🐶 ") + p.name; sel.appendChild(o);
+    });
+    sel.value = pets.some(function (p) { return p.id === prev; }) ? prev : "";
+  }
+  function fillPlanFrom(p) {
+    $("#planPet").value = p ? p.id : "";
+    if (p) { $("#planName").value = p.name; $("#planSpecies").value = p.species; $("#planBirth").value = p.birth || ""; }
+    if ($("#planBirth").value) renderPlan(); else $("#planOut").hidden = true;
+  }
+  function openPlanFor(p) {
+    fillPlanFrom(p);
+    if (location.hash === "#plan") route(); else location.hash = "#plan";
+  }
+  $("#planBirth").max = ymd(today());
+  $("#planPet").addEventListener("change", function () {
+    var p = pets.filter(function (x) { return x.id === $("#planPet").value; })[0];
+    fillPlanFrom(p);
+  });
+  $("#planSpecies").addEventListener("change", renderPlan);
+  $("#planBirth").addEventListener("change", renderPlan);
+  $("#planForm").addEventListener("submit", function (e) { e.preventDefault(); renderPlan(); });
+  $("#planAdd").addEventListener("click", function () {
+    var name = $("#planName").value.trim().slice(0, 40);
+    if (!name) { toast("Add meg az állat nevét."); $("#planName").focus(); return; }
+    var p = ensurePet(name, $("#planSpecies").value);
+    if (!p.birth && $("#planBirth").value) { p.birth = $("#planBirth").value; savePets(); }
+    var added = 0;
+    $$("#planBody input:checked").forEach(function (cb) {
+      var r = planCurrent[+cb.dataset.i]; if (!r) return;
+      var ev = { id: uid(), pet: p.name, species: p.species, type: r.type, date: ymd(r.d), time: "", repeat: r.rep, note: r.note };
+      var dup = events.some(function (o) { return o.pet === ev.pet && o.type === ev.type && o.date === ev.date && o.note === ev.note; });
+      if (!dup) { events.push(ev); added++; }
+    });
+    if (!added) { toast("Nincs új kijelölt tétel, vagy már mind a naptárban van."); return; }
+    save(); refreshAll();
+    toast(added + " esemény felvéve a naptárba ✔");
+    location.hash = "#cal";
+  });
+
+  /* =====================================================
+     TELEPÍTHETŐ ALKALMAZÁS (PWA)
+     ===================================================== */
+  var deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferredInstall = e; $("#installBtn").hidden = false;
+  });
+  $("#installBtn").addEventListener("click", function () {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function () { deferredInstall = null; $("#installBtn").hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () { $("#installBtn").hidden = true; });
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("#iosHint").hidden = false;
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+
+  /* =====================================================
      OLDALVÁLTÁS (hash alapú)
      ===================================================== */
   var VIEWS = ["home", "food", "health", "cal", "tips"];
   function route() {
     var h = (location.hash || "#home").slice(1);
-    var focusForm = false;
+    var focusForm = false, scrollPlan = false;
+    if (h === "plan") { h = "health"; scrollPlan = true; }
     if (h === "food-dog" || h === "food-cat") { setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }
     if (VIEWS.indexOf(h) === -1) h = "home";
@@ -439,6 +683,7 @@
     if (h === "cal") { renderGrid(); renderDay(); }
     if (h === "home") renderMini();
     if (focusForm) { form.pet.focus({ preventScroll: true }); form.scrollIntoView({ block: "center" }); }
+    else if (scrollPlan) $("#planPanel").scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
     document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "Kutya & Macska Gondozó";
   }
