@@ -601,9 +601,23 @@
 
   function icsEsc(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
   function fold(line) {
-    var out = [], s = line;
-    while (s.length > 70) { out.push(s.slice(0, 70)); s = " " + s.slice(70); }
-    out.push(s); return out.join("\r\n");
+    // az iCalendar szabvány szerint egy sor legfeljebb 75 BÁJT (nem karakter); a folytatósor szóközzel kezdődik
+    var out = [], cur = "", bytes = 0, limit = 75;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charCodeAt(i), ch = line.charAt(i), n;
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < line.length) { ch += line.charAt(++i); n = 4; }
+      else n = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+      if (bytes + n > limit) { out.push(cur); cur = " "; bytes = 1; limit = 75; }
+      cur += ch; bytes += n;
+    }
+    out.push(cur); return out.join("\r\n");
+  }
+  // Hónap végi (29–31.) és szökőnapi ismétlődést az iCalendar RRULE másképp kezeli, mint az oldal naptára
+  // (ott a rövidebb hónap utolsó napjára esik), ezért ezeket konkrét előfordulásokra bontjuk.
+  function needsExpand(ev) {
+    var step = REPEAT_MONTHS[ev.repeat], s = parse(ev.date);
+    if (!step) return false;
+    return step < 12 ? s.getDate() >= 29 : (s.getMonth() === 1 && s.getDate() === 29);
   }
   function stamp() {
     var n = new Date();
@@ -613,27 +627,36 @@
   $("#exportIcs").addEventListener("click", function () {
     if (!events.length) return toast("Előbb vegyél fel egy eseményt.");
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GazdiKucko//HU", "CALSCALE:GREGORIAN", "X-WR-CALNAME:GazdiKuckó"];
-    events.forEach(function (ev) {
-      var d = ev.date.replace(/-/g, "");
+    var t0 = today(), horizon = new Date(t0.getFullYear() + 2, t0.getMonth(), t0.getDate());
+    function pushEvent(ev, dateStr, uid, rrule) {
+      var d = dateStr.replace(/-/g, "");
       var summary = ev.pet + ": " + ev.type;
-      L.push("BEGIN:VEVENT", "UID:" + ev.id + "@gazdikucko.hu", "DTSTAMP:" + stamp());
+      L.push("BEGIN:VEVENT", "UID:" + uid + "@gazdikucko.hu", "DTSTAMP:" + stamp());
       if (ev.time) {
-        var end = new Date(parse(ev.date)); end.setHours(+ev.time.slice(0, 2) + 1, +ev.time.slice(3, 5));
+        var end = new Date(parse(dateStr)); end.setHours(+ev.time.slice(0, 2) + 1, +ev.time.slice(3, 5));
         L.push("DTSTART:" + d + "T" + ev.time.replace(":", "") + "00");
         L.push("DTEND:" + end.getFullYear() + pad(end.getMonth() + 1) + pad(end.getDate()) + "T" + pad(end.getHours()) + pad(end.getMinutes()) + "00");
       } else {
-        var nx = new Date(parse(ev.date)); nx.setDate(nx.getDate() + 1);
+        var nx = new Date(parse(dateStr)); nx.setDate(nx.getDate() + 1);
         L.push("DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate()));
       }
       L.push("SUMMARY:" + icsEsc(summary));
       if (ev.note) L.push("DESCRIPTION:" + icsEsc(ev.note));
-      if (ev.repeat === "yearly") L.push("RRULE:FREQ=YEARLY");
-      else if (REPEAT_MONTHS[ev.repeat]) L.push("RRULE:FREQ=MONTHLY;INTERVAL=" + REPEAT_MONTHS[ev.repeat]);
+      if (rrule) L.push(rrule);
       L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(summary), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT");
+    }
+    var expanded = 0;
+    events.forEach(function (ev) {
+      if (needsExpand(ev)) {
+        expanded++;
+        occurrences(ev, t0, horizon).forEach(function (d) { var k = ymd(d); pushEvent(ev, k, ev.id + "-" + k.replace(/-/g, ""), ""); });
+      } else if (ev.repeat === "yearly") pushEvent(ev, ev.date, ev.id, "RRULE:FREQ=YEARLY");
+      else if (REPEAT_MONTHS[ev.repeat]) pushEvent(ev, ev.date, ev.id, "RRULE:FREQ=MONTHLY;INTERVAL=" + REPEAT_MONTHS[ev.repeat]);
+      else pushEvent(ev, ev.date, ev.id, "");
     });
     L.push("END:VCALENDAR");
     download("gazdikucko-naptar.ics", "text/calendar", L.map(fold).join("\r\n") + "\r\n");
-    toast("Nyisd meg a letöltött fájlt, és add hozzá a naptáradhoz.");
+    toast(expanded ? "Nyisd meg a letöltött fájlt. A hónap végi ismétlődések a következő 2 évre kerültek be." : "Nyisd meg a letöltött fájlt, és add hozzá a naptáradhoz.");
   });
 
   /* =====================================================
