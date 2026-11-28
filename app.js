@@ -1143,26 +1143,54 @@
   $("#wipeBtn2").addEventListener("click", wipeData);
 
   (function renderOperator() {
-    var site = window.SITE || {};
-    var parts = [];
-    if (site.operator) parts.push("Üzemeltető: " + site.operator);
-    if (site.address) parts.push(site.address);
-    var foot = $("#footOperator");
+    var site = window.SITE || {}, pv = site.provider || {};
+    function safeUrl(u) { return /^https:\/\//.test(String(u || "")) ? String(u) : ""; }
+    function safeMail(m) { return String(m || "").replace(/[^A-Za-z0-9@._+-]/g, ""); }
+    $("#year").textContent = String(new Date().getFullYear());
+    var brand = site.brand || pv.tradeName || pv.name || "";
+    if (brand) { $("#opName").textContent = brand; $("#copyName").textContent = brand; }
+    var credit = safeUrl(site.studioUrl);
+    if (credit) $("#creditCard").href = credit; else $("#creditCard").hidden = true;
+
+    // Impresszum: csak a kitöltött mezők jelennek meg
+    var list = $("#impList");
+    function row(label, value, href) {
+      if (!value) return;
+      list.appendChild(el("dt", null, label));
+      var dd = el("dd");
+      if (href) { var a = el("a", null, value); a.href = href; if (/^https:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } dd.appendChild(a); }
+      else dd.textContent = value;
+      list.appendChild(dd);
+    }
+    var web = safeUrl(pv.website);
+    row("Megnevezés", pv.name);
+    row("Kereskedelmi név", pv.tradeName);
+    row("Jogi forma", pv.form);
+    row("Székhely", pv.address);
+    row("Adószám", pv.taxNumber);
+    row("EVNY nyilvántartási szám", pv.evny);
+    row("Nyilvántartásba vevő hatóság", pv.authority);
+    row("Képviselő", pv.representative);
+    row("E-mail", pv.email, pv.email ? "mailto:" + safeMail(pv.email) : "");
+    row("Weboldal", web ? web.replace(/^https:\/\//, "") : "", web);
+    row("Tárhelyszolgáltató", pv.hosting);
+    if (!list.children.length) $("#sec-impressum").hidden = true;
+
+    // jogi oldal: kapcsolat sor
     var line = $("#contactLine");
-    if (site.operator || site.email || site.address) {
-      line.textContent = "";
-      line.appendChild(document.createTextNode(site.operator ? "Az oldal üzemeltetője: " + site.operator + (site.address ? ", " + String(site.address).replace(/[.\s]+$/, "") : "") + ". " : "Az oldal üzemeltetője: "));
-      if (site.email) {
-        line.appendChild(document.createTextNode("Kapcsolat: "));
-        var a = el("a", null, site.email);
-        a.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, "");
-        line.appendChild(a);
+    if (pv.name) {
+      var who = pv.name + (pv.form ? " " + pv.form : "") + (pv.tradeName ? " (" + pv.tradeName + ")" : "");
+      line.textContent = "Az oldal üzemeltetője és adatkezelési kapcsolattartója: " + who +
+        (pv.address ? ", " + String(pv.address).replace(/[.\s]+$/, "") : "") + ". ";
+      if (pv.email) {
+        line.appendChild(document.createTextNode("E-mail: "));
+        var ma = el("a", null, pv.email); ma.href = "mailto:" + safeMail(pv.email); line.appendChild(ma);
+        line.appendChild(document.createTextNode(". "));
       }
-      if (parts.length || site.email) {
-        foot.textContent = parts.join(" · ") + (site.email ? (parts.length ? " · " : "") : "");
-        if (site.email) { var fa = el("a", null, site.email); fa.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, ""); foot.appendChild(fa); }
-        foot.hidden = false;
-      }
+      var ia = el("a", null, "Impresszum"); ia.href = "#impressum";
+      line.appendChild(document.createTextNode("A teljes szolgáltatói adatok az "));
+      line.appendChild(ia);
+      line.appendChild(document.createTextNode("ban találhatók."));
     }
   })();
 
@@ -1444,7 +1472,7 @@
     var focusForm = false, scrollPlan = false, scrollTool = null, openPetNew = false;
     closeOverlays();
     if (h === "plan") { h = "health"; scrollPlan = true; }
-    if (h === "privacy" || h === "terms") { scrollTool = "#sec-" + h; h = "legal"; }
+    if (h === "privacy" || h === "terms" || h === "impressum") { scrollTool = "#sec-" + h; h = "legal"; }
     if (h === "feed" || h === "weight") { scrollTool = h === "feed" ? "#feedPanel" : "#weightPanel"; h = "tools"; }
     if (h === "food-dog" || h === "food-cat") { foodBrowser.setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }
