@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://gazdikalkulator.vercel.app/">
 <meta name="color-scheme" content="light dark">
 <script>try{var t=localStorage.getItem("gazdikuckoTheme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>GazdiKuckó – mit ehet a kutya és a macska, oltások, naptár</title>
-<meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, oltási tudnivalók, naptár emlékeztetőkkel és praktikus tippek.">
+<meta name="description" content="Ingyenes oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, oltási tudnivalók, naptár emlékeztetőkkel és praktikus tippek.">
 <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111413" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,6 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://gazdikalkulator.vercel.app/og-image.jpg">
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -198,7 +200,7 @@
 
   <!-- ============ MIT EHET ============ -->
   <section id="view-food" class="view" hidden>
-    <h1 class="vtitle">Mit ehet a kutya és a macska?</h1>
+    <h2 class="vtitle">Mit ehet a kutya és a macska?</h2>
     <div class="alert" role="note">
       <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><strong>Mérgezés gyanúja esetén azonnal hívd az állatorvosodat vagy az ügyeletet!</strong>
       <a href="#poison">Mit tegyek? →</a>
@@ -225,7 +227,7 @@
 
   <!-- ============ EGÉSZSÉG & OLTÁSOK ============ -->
   <section id="view-health" class="view" hidden>
-    <h1 class="vtitle">Egészség &amp; Oltások</h1>
+    <h2 class="vtitle">Egészség &amp; Oltások</h2>
     <div class="alert" role="note">
       <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Az alábbiak általános irányelvek. A pontos oltási és féregtelenítési rendet mindig az állatorvosoddal egyeztesd, mert az az állat korától, egészségi állapotától és az oltóanyagtól függ.
     </div>
@@ -318,7 +320,7 @@
 
   <!-- ============ NAPTÁR ============ -->
   <section id="view-cal" class="view" hidden>
-    <h1 class="vtitle">Naptár</h1>
+    <h2 class="vtitle">Naptár</h2>
     <div class="cal-layout">
       <div>
         <div class="cal-tools">
@@ -356,7 +358,7 @@
           <p id="petHint" class="muted small" hidden>Rákattintva egy állat nevére, csak az ő eseményei látszanak. Újra kattintva minden megjelenik.</p>
           <button type="button" id="petAddBtn" class="ghost">+ Új állat</button>
           <form id="petForm" class="petform" hidden autocomplete="off">
-            <h4 id="petFormTitle">Új állat</h4>
+            <h3 id="petFormTitle">Új állat</h3>
             <label>Név
               <input name="name" required maxlength="40" placeholder="pl. Bodri">
             </label>
@@ -456,7 +458,7 @@
 
   <!-- ============ TIPPEK ============ -->
   <section id="view-tips" class="view" hidden>
-    <h1 class="vtitle">Praktikus tippek</h1>
+    <h2 class="vtitle">Praktikus tippek</h2>
     <div class="tips">
       <article class="tip"><h2>Friss víz</h2><p>Mindig legyen elérhető tiszta víz. Naponta cseréld, és mosd el a tálat. Macskáknak több helyen is tehetsz ki vizet.</p></article>
       <article class="tip"><h2>Fogápolás</h2><p>A fogkő gyulladást okoz. Rendszeres fogmosás vagy fogtisztító jutalomfalat segít, és az éves kontrollon nézesd meg a fogait.</p></article>
@@ -473,7 +475,7 @@
 
   <!-- ============ ESZKÖZÖK ============ -->
   <section id="view-tools" class="view" hidden>
-    <h1 class="vtitle">Eszközök</h1>
+    <h2 class="vtitle">Eszközök</h2>
 
     <article class="panel" id="feedPanel">
       <h2><svg class="ic ic-h" aria-hidden="true"><use href="#i-food"/></svg>Etetési adag kalkulátor</h2>
@@ -565,7 +567,7 @@
 
   <!-- ============ OLTÁSI KÖNYV ============ -->
   <section id="view-record" class="view" hidden>
-    <h1 class="vtitle">Oltási könyv</h1>
+    <h2 class="vtitle">Oltási könyv</h2>
     <div class="rec-screen">
       <p id="recEmpty" class="muted" hidden>Előbb vedd fel az állatodat: <a href="#cal-pet">Állat felvétele</a>.</p>
       <div class="card rec-tools">
@@ -608,7 +610,7 @@
 
   <!-- ============ MÉRGEZŐ NÖVÉNYEK ============ -->
   <section id="view-plants" class="view" hidden>
-    <h1 class="vtitle">Mérgező növények</h1>
+    <h2 class="vtitle">Mérgező növények</h2>
     <div class="alert" role="note">
       <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Ha az állatod megrágott egy növényt, és nem vagy biztos a fajában, <strong>kezeld mérgezőnek</strong>, és hívd az állatorvost. Vidd magaddal a növény egy darabját vagy egy fotót. <a href="#poison">Mit tegyek? →</a>
     </div>
@@ -633,7 +635,7 @@
 
   <!-- ============ MÉRGEZÉS GYANÚJA ============ -->
   <section id="view-poison" class="view" hidden>
-    <h1 class="vtitle">Mérgezés gyanúja? Ezt tedd most</h1>
+    <h2 class="vtitle">Mérgezés gyanúja? Ezt tedd most</h2>
 
     <article class="panel warn sos-panel">
       <h2>1. Hívd az állatorvost vagy az ügyeletet azonnal</h2>
@@ -730,7 +732,7 @@
   </section>
   <!-- ============ JOGI TUDNIVALÓK ============ -->
   <section id="view-legal" class="view" hidden>
-    <h1 class="vtitle">Jogi tudnivalók</h1>
+    <h2 class="vtitle">Jogi tudnivalók</h2>
     <p class="muted small legal-toc"><a href="#privacy">Adatkezelés és sütik</a> · <a href="#terms">Felhasználási feltételek és felelősségkizárás</a> · <a href="#impressum">Impresszum</a></p>
 
     <article class="panel legal" id="sec-privacy">

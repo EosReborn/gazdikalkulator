@@ -292,7 +292,7 @@ label input:focus, label select:focus, label textarea:focus, #q:focus, .qinput:f
 .mini-act:hover { background: var(--surface2); color: var(--text); }
 .mini-act .ic { width: 17px; height: 17px; vertical-align: 0; }
 .petform { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
-.petform h4 { margin: 0 0 10px; }
+.petform h3 { margin: 0 0 10px; }
 
 /* ---------- oltási terv, eszközök ---------- */
 .plan, #feedPanel { margin-bottom: 14px; }
