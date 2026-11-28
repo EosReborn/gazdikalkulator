@@ -1,6 +1,6 @@
 // Egyszerű service worker: hálózat először, ha nincs net, a gyorsítótárból szolgál ki (offline működés).
-var CACHE = "gondozo-v1";
-var ASSETS = ["./", "index.html", "style.css", "app.js", "data/foods.js", "manifest.webmanifest",
+var CACHE = "gondozo-v2";
+var ASSETS = ["./", "index.html", "style.css", "app.js", "data/foods.js", "data/plants.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.svg"];
 
 self.addEventListener("install", function (e) {
