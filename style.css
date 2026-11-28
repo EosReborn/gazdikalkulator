@@ -284,3 +284,23 @@ label input, label select, label textarea { display: block; width: 100%; margin-
 ol.plain { padding-left: 22px; }
 .poisontbl td:first-child { width: 22%; }
 @media (max-width: 800px) { .sos span { display: none; } }
+
+/* ---------- eszközök: etetési adag, testsúly ---------- */
+#feedPanel { margin-bottom: 14px; }
+.resgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0 10px; }
+.res { background: var(--surface2); border-radius: 14px; padding: 12px 14px; }
+.res .rl { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.res .rv { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.res .rs { font-size: .85rem; color: var(--muted); }
+.feedcalc { font-size: .9rem; background: var(--surface2); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
+.feednotes { margin: 0 0 6px; padding-left: 20px; font-size: .9rem; display: grid; gap: 4px; }
+.chartwrap { margin: 14px 0 6px; }
+.chart { width: 100%; height: auto; display: block; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-text { fill: var(--muted); font-size: 11px; }
+.ch-line { fill: none; stroke: var(--pc, var(--brand)); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.ch-dot { fill: var(--surface); stroke: var(--pc, var(--brand)); stroke-width: 3; }
+.notice { background: var(--kis-bg); border: 1px solid var(--kis); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+
+/* a hidden attribútum mindig érvényesüljön */
+[hidden] { display: none !important; }
