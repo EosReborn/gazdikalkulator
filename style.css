@@ -657,3 +657,46 @@ html.lock { overflow: hidden; }
 .primary.ok-flash, .primary.ok-flash:hover { background: var(--ok); color: var(--on-primary); animation: okPop .3s ease both; opacity: 1; }
 .removing { transition: max-height .28s ease, opacity .2s ease, padding .28s ease, margin .28s ease, border-width .28s ease; max-height: 0 !important; opacity: 0; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; overflow: hidden; border-width: 0; }
 html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important; }
+
+/* ---------- oltási könyv ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+label.check { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+label.check input { width: auto; margin: 0; flex-shrink: 0; }
+.rec-tools { margin-bottom: 14px; }
+.rec-tools .planform { margin-bottom: 10px; }
+.rec-intro { margin: 0 0 12px; }
+.rec-sheet { margin-bottom: 14px; }
+.rec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px 20px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 2px solid var(--primary); }
+.rec-brand { font-weight: 800; font-size: 1.05rem; color: var(--primary); letter-spacing: -.01em; }
+.rec-brand b { color: var(--brand); }
+.rec-title { margin: 2px 0 0; font-size: 1.8rem; letter-spacing: -.025em; }
+.rec-date { margin: 0; }
+.rec-pet { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 24px; margin: 0 0 20px; }
+.rec-pet dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.rec-pet dd { margin: 2px 0 0; font-weight: 600; font-size: 1.05rem; }
+.rectbl td, .rectbl th { font-size: .9rem; }
+.rectbl td:first-child { width: auto; white-space: nowrap; font-weight: 600; }
+.rectbl .rn { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.rectbl .acts { display: flex; gap: 6px; }
+.rectbl .acts button { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 3px 10px; font-size: .8rem; }
+.rec-foot { margin: 18px 0 0; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html.print-record { --bg: #fff !important; --surface: #fff !important; --surface2: #f2f2f2 !important; --text: #111 !important; --muted: #555 !important; --line: #bbb !important; --primary: #2f5d40 !important; --brand: #b07a3e !important; color-scheme: light !important; }
+  html.print-record, html.print-record body { background: #fff !important; color: #111 !important; font-size: 11pt; }
+  html.print-record .top, html.print-record .tabbar, html.print-record .sheet, html.print-record .foot, html.print-record .notice-bar,
+  html.print-record .toast, html.print-record .skip, html.print-record .drawer, html.print-record .qs, html.print-record .noprint,
+  html.print-record .rec-screen, html.print-record #view-record > .vtitle { display: none !important; }
+  html.print-record .page { padding: 0 !important; max-width: none !important; }
+  html.print-record .view { animation: none !important; }
+  html.print-record .rec-sheet { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+  html.print-record .rec-head { border-bottom-color: #2f5d40; }
+  html.print-record .tblwrap { overflow: visible; }
+  html.print-record .rectbl { font-size: 10pt; }
+  html.print-record .rectbl tr { break-inside: avoid; }
+  html.print-record .rectbl thead { display: table-header-group; }
+  html.print-record .rectbl th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+.tblwrap { position: relative; }

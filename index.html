@@ -58,6 +58,8 @@
   <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.5" cy="10" r="1.7"/><circle cx="10.5" cy="6" r="1.7"/><circle cx="15.5" cy="6" r="1.7"/><circle cx="19" cy="10.5" r="1.7"/><path d="M8.5 17.5c0-3 1.8-5 3.7-5s3.8 2 3.8 5c0 1.800-1.400 2.500-2.600 2.500-.8 0-1.200-.3-1.200-.3s-.4.3-1.200.3c-1.200 0-2.500-.7-2.500-2.500z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.500A2.500 2.500 0 0 1 7.500 2H19v17H7.500A2.500 2.500 0 0 0 5 21.500z"/><path d="M5 4.500v17M9.500 7h6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><path d="M7 17H5.500A1.500 1.500 0 0 1 4 15.500v-5A1.500 1.500 0 0 1 5.500 9h13a1.500 1.500 0 0 1 1.500 1.500v5a1.500 1.500 0 0 1-1.500 1.500H17"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol>
 </svg>
 
 <a class="skip" href="#main" id="skipLink">Ugrás a tartalomra</a>
@@ -303,7 +305,7 @@
       </ul>
     </article>
 
-    <p><a class="addBtn inline" href="#cal-new"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Oltás felvétele a naptárba</a></p>
+    <p class="btns wrap-btns"><a class="addBtn inline" href="#cal-new"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Oltás felvétele a naptárba</a><a class="addBtn inline ghost" href="#record"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Oltási könyv</a></p>
   </section>
 
   <!-- ============ NAPTÁR ============ -->
@@ -363,6 +365,9 @@
             </div>
             <label>Fajta <span class="muted">(nem kötelező)</span>
               <input name="breed" maxlength="40" placeholder="pl. keverék">
+            </label>
+            <label>Chip száma <span class="muted">(nem kötelező)</span>
+              <input name="chip" maxlength="20" inputmode="numeric" placeholder="pl. 348 1234 5678 901">
             </label>
             <div class="btns wrap-btns">
               <button type="submit" class="primary">Mentés</button>
@@ -550,6 +555,49 @@
     </article>
   </section>
 
+  <!-- ============ OLTÁSI KÖNYV ============ -->
+  <section id="view-record" class="view" hidden>
+    <h1 class="vtitle">Oltási könyv</h1>
+    <div class="rec-screen">
+      <p id="recEmpty" class="muted" hidden>Előbb vedd fel az állatodat: <a href="#cal-pet">Állat felvétele</a>.</p>
+      <div class="card rec-tools">
+        <p class="muted small rec-intro">Az elvégzett oltások és féregtelenítések rendezett nyilvántartása. PDF-be menthető vagy kinyomtatható, és jól jön állatorvosnál, panziónál vagy utazáskor.</p>
+        <div class="planform">
+          <label>Állat
+            <select id="recPet"></select>
+          </label>
+          <label>Gazdi neve <span class="muted">(csak a nyomtatásra, nem kerül mentésre)</span>
+            <input id="recOwner" maxlength="60" autocomplete="off">
+          </label>
+        </div>
+        <div class="btns wrap-btns">
+          <button type="button" id="recAdd" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Új bejegyzés</button>
+          <button type="button" id="recPrint" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg> PDF mentése / nyomtatás</button>
+        </div>
+        <p class="muted small">A PDF mentéséhez a megnyíló nyomtatási ablakban válaszd a „Mentés PDF-ként” lehetőséget (iPhone-on: nyomtatási nézet, majd szétnyitás és megosztás).</p>
+      </div>
+    </div>
+
+    <article class="panel rec-sheet" id="recSheet">
+      <header class="rec-head">
+        <div>
+          <span class="rec-brand">Gazdi<b>Kuckó</b></span>
+          <h2 class="rec-title">Oltási könyv</h2>
+        </div>
+        <p class="rec-date small muted">Kiállítva: <span id="recDate"></span></p>
+      </header>
+      <dl class="rec-pet" id="recPetInfo"></dl>
+      <div class="tblwrap">
+        <table class="tbl rectbl">
+          <thead><tr><th>Dátum</th><th>Mi történt</th><th>Készítmény</th><th>Széria</th><th>Állatorvos</th><th>Következő</th><th class="noprint"><span class="sr-only">Műveletek</span></th></tr></thead>
+          <tbody id="recBody"></tbody>
+        </table>
+      </div>
+      <p id="recNone" class="muted" hidden>Még nincs bejegyzés. Az „Új bejegyzés” gombbal veheted fel az első oltást.</p>
+      <p class="rec-foot small muted">Ez a lap a gazdi saját nyilvántartása. Nem helyettesíti az állatorvos által kiállított hivatalos oltási könyvet vagy állatútlevelet.</p>
+    </article>
+  </section>
+
   <!-- ============ MÉRGEZŐ NÖVÉNYEK ============ -->
   <section id="view-plants" class="view" hidden>
     <h1 class="vtitle">Mérgező növények</h1>
@@ -692,6 +740,7 @@
             <tr><td>Állatprofilok (név, faj, fajta, születési dátum)</td><td>Profilok, oltási terv, etetési kalkulátor előtöltése</td><td>A böngésző helyi tárolója, amíg te nem törlöd</td></tr>
             <tr><td>Naptáresemények (oltás, féregtelenítés, megjegyzés)</td><td>Naptár, közelgő emlékeztetők</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
             <tr><td>Testsúly-mérések</td><td>Testsúlykövetés, diagram</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
+            <tr><td>Oltási könyv bejegyzések (készítmény, szériaszám, állatorvos neve, chip száma)</td><td>Oltási könyv, PDF mentése és nyomtatása</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
             <tr><td>Telefonszámok (állatorvos, ügyelet)</td><td>Egy kattintásos hívás mérgezés gyanúja esetén</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
             <tr><td>Hogy elolvastad a tájékoztató sávot</td><td>Hogy ne jelenjen meg újra és újra</td><td>Helyi tároló</td></tr>
             <tr><td>A választott megjelenés (világos, sötét vagy automatikus)</td><td>Hogy a következő látogatáskor is úgy jelenjen meg</td><td>Helyi tároló</td></tr>
@@ -788,6 +837,7 @@
     <a href="#plants" data-view="plants"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg><span>Mérgező növények</span></a>
     <a href="#health" data-view="health"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>Egészség &amp; Oltások</span></a>
     <a href="#tips" data-view="tips"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Tippek</span></a>
+    <a href="#record" data-view="record"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Oltási könyv</span></a>
     <a href="#poison" data-view="poison" class="sheet-sos"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Mérgezés gyanúja? Mit tegyek?</span></a>
   </div>
 </div>
@@ -810,6 +860,49 @@
       <button type="button" class="qs-esc" data-close aria-label="Bezárás">Esc</button>
     </div>
     <div id="qsResults" class="sresults" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="recDrawer" class="drawer" hidden>
+  <div class="drawer-bg" data-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="recFormTitle">
+    <button type="button" class="drawer-x" data-close aria-label="Bezárás"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <form id="recForm" class="evform" autocomplete="off">
+      <h2 id="recFormTitle">Új bejegyzés</h2>
+      <label>Állat
+        <select name="pet"></select>
+      </label>
+      <label>Mi történt?
+        <select name="type" id="recType"></select>
+      </label>
+      <div class="row2">
+        <label>Dátum
+          <input name="date" type="date" required>
+        </label>
+        <label>Következő <span class="muted">(nem kötelező)</span>
+          <input name="next" type="date">
+        </label>
+      </div>
+      <label>Készítmény <span class="muted">(pl. a vakcina neve)</span>
+        <input name="product" maxlength="80">
+      </label>
+      <div class="row2">
+        <label>Szériaszám
+          <input name="batch" maxlength="40">
+        </label>
+        <label>Állatorvos
+          <input name="vet" maxlength="60">
+        </label>
+      </div>
+      <label>Megjegyzés
+        <textarea name="note" rows="2" maxlength="200"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" name="remind" checked> Emlékeztető a naptárba a következő esedékességhez</label>
+      <div class="btns">
+        <button type="submit" class="primary" id="recSave">Mentés</button>
+        <button type="button" class="ghost" id="recCancel">Mégse</button>
+      </div>
+    </form>
   </div>
 </div>
 
