@@ -60,6 +60,7 @@
   <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.5" cy="10" r="1.7"/><circle cx="10.5" cy="6" r="1.7"/><circle cx="15.5" cy="6" r="1.7"/><circle cx="19" cy="10.5" r="1.7"/><path d="M8.5 17.5c0-3 1.8-5 3.7-5s3.8 2 3.8 5c0 1.800-1.400 2.500-2.600 2.500-.8 0-1.200-.3-1.200-.3s-.4.3-1.200.3c-1.200 0-2.500-.7-2.500-2.500z"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.500A2.500 2.500 0 0 1 7.500 2H19v17H7.500A2.500 2.500 0 0 0 5 21.500z"/><path d="M5 4.500v17M9.500 7h6"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><path d="M7 17H5.500A1.500 1.500 0 0 1 4 15.500v-5A1.500 1.500 0 0 1 5.500 9h13a1.500 1.500 0 0 1 1.500 1.500v5a1.500 1.500 0 0 1-1.500 1.500H17"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="19" r="2.500"/><path d="m8.200 10.800 7.600-4.400M8.200 13.200l7.600 4.400"/></symbol>
 </svg>
 
 <a class="skip" href="#main" id="skipLink">Ugrás a tartalomra</a>
@@ -717,6 +718,7 @@
       </div>
       <p class="muted small">Az időzítések tájékoztató jellegűek. Ez az oldal nem helyettesíti az állatorvost.</p>
       <p><a href="#food">Mit ehet?</a> · <a href="#plants">Mérgező növények</a></p>
+      <p><button type="button" id="sharePoison" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Az útmutató megosztása</button></p>
     </article>
   </section>
   <!-- ============ JOGI TUDNIVALÓK ============ -->
@@ -754,6 +756,7 @@
       <ul class="plain">
         <li><strong>Tárhely:</strong> az oldalt a Vercel Inc. szolgáltatja. A kiszolgálás során a tárhelyszolgáltató technikai adatokat (pl. IP-cím, böngésző típusa, időpont) naplózhat; ez az oldal megjelenítéséhez szükséges, a naptár- és profiladataidat viszont nem látja.</li>
         <li><strong>Térkép:</strong> az „Állatorvosi ügyelet a közelben” gomb csak akkor vezet a Google Térképre, ha rákattintasz. Ekkor a Google saját szabályai érvényesek.</li>
+        <li><strong>Megosztás:</strong> a megosztás gomb a telefonod vagy böngésződ saját megosztó felületét nyitja meg (vagy a vágólapra másol). Csak azt az egy szöveget és hivatkozást adja át, amit megosztasz, az oldal semmit nem küld el magától.</li>
         <li><strong>Impresszum és fejlesztő:</strong> a láblécben lévő hivatkozások a Koch Digital Studio oldalára vezetnek, csak ha rákattintasz. Ekkor az ő adatkezelési szabályaik érvényesek.</li>
         <li><strong>Telefonhívás:</strong> a hívás gomb a készüléked hívóalkalmazását indítja, az oldal nem látja a hívást.</li>
         <li><strong>Betűtípus és képek:</strong> az oldal saját szerverről tölti be őket, külső szolgáltatóhoz nem fordul.</li>
@@ -808,7 +811,7 @@
 
 <footer class="foot">
   <p>Az oldalon található információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Kétség esetén kérdezd meg az állatorvosodat.</p>
-  <p class="footlinks"><a href="#privacy">Adatkezelés és sütik</a><a href="#terms">Felhasználási feltételek</a><button type="button" id="wipeBtn" class="linkbtn">Tárolt adataim törlése</button></p>
+  <p class="footlinks"><a href="#privacy">Adatkezelés és sütik</a><a href="#terms">Felhasználási feltételek</a><button type="button" id="wipeBtn" class="linkbtn">Tárolt adataim törlése</button><button type="button" id="shareSite" class="linkbtn">Oldal megosztása</button></p>
   <p class="small footop" id="footOperator">Üzemeltető: <span id="opName">Koch Digital Studio</span> · <a href="#impressum">Impresszum</a></p>
   <a class="credit" id="creditCard" href="https://kochdigitalstudio.hu/?utm_source=gazdikucko&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">
     <img class="credit-logo" src="img/koch-digital-studio.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
