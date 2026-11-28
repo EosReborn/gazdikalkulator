@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("gazdikuckoTheme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>GazdiKuckó – mit ehet a kutya és a macska, oltások, naptár</title>
 <meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, oltási tudnivalók, naptár emlékeztetőkkel és praktikus tippek.">
 <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
@@ -15,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="GazdiKuckó">
 <meta property="og:title" content="GazdiKuckó">
 <meta property="og:description" content="Minden, ami a boldog tappancsokhoz kell.">
-<meta property="og:image" content="https://gazdikucko.hu/og-image.png">
+<meta property="og:image" content="https://gazdikucko.hu/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -51,15 +53,19 @@
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.500" cy="12" r="1.700" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.700" fill="currentColor" stroke="none"/><circle cx="18.500" cy="12" r="1.700" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="m13.500 6.500 4 4"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.5" cy="10" r="1.7"/><circle cx="10.5" cy="6" r="1.7"/><circle cx="15.5" cy="6" r="1.7"/><circle cx="19" cy="10.5" r="1.7"/><path d="M8.5 17.5c0-3 1.8-5 3.7-5s3.8 2 3.8 5c0 1.800-1.400 2.500-2.600 2.500-.8 0-1.200-.3-1.200-.3s-.4.3-1.200.3c-1.200 0-2.500-.7-2.500-2.500z"/></symbol>
 </svg>
 
+<a class="skip" href="#main" id="skipLink">Ugrás a tartalomra</a>
 <header class="top">
   <div class="bar">
     <a class="brand" href="#home" aria-label="GazdiKuckó, kezdőlap">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="icons/logo-dark.png">
-        <img src="icons/logo.png" alt="GazdiKuckó" width="190" height="44">
-      </picture>
+      <img class="logo logo-l" src="icons/logo.webp" alt="GazdiKuckó" width="164" height="38">
+      <img class="logo logo-d" src="icons/logo-dark.webp" alt="" width="164" height="38" aria-hidden="true" loading="lazy">
     </a>
     <nav class="nav" id="nav" aria-label="Főmenü">
       <a href="#home" data-view="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Kezdőlap</span></a>
@@ -70,12 +76,13 @@
       <a href="#tools" data-view="tools"><svg class="ic" aria-hidden="true"><use href="#i-tools"/></svg><span>Eszközök</span></a>
       <a href="#tips" data-view="tips"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Tippek</span></a>
     </nav>
-    <a class="sos" href="#poison"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Mérgezés?</span></a>
+    <a class="sos" href="#poison" aria-label="Mérgezés gyanúja? Mit tegyek?"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Mérgezés?</span></a>
+    <button class="iconBtn" id="themeBtn" type="button" aria-label="Megjelenés: automatikus" title="Megjelenés: automatikus"><svg class="ic" aria-hidden="true"><use href="#i-contrast"/></svg></button>
     <button class="searchBtn" id="searchBtn" aria-label="Étel keresése"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
   </div>
 </header>
 
-<main class="page">
+<main class="page" id="main" tabindex="-1">
 
   <!-- ============ KEZDŐLAP ============ -->
   <section id="view-home" class="view">
@@ -83,15 +90,38 @@
       <div class="hero-text">
         <h1>Minden, ami a <em>boldog tappancsokhoz</em> kell</h1>
         <p>Hasznos útmutatók, élelmiszer-listák, oltási emlékeztető és praktikus tippek a kutyád és a macskád egészségéért. Ingyenesen, regisztráció nélkül.</p>
-        <div class="hero-cta">
-          <a class="primary" href="#food"><svg class="ic" aria-hidden="true"><use href="#i-food"/></svg>Mit ehet az állatom?</a>
-          <a class="ghost" href="#cal"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Naptár megnyitása</a>
+        <div class="hero-search-wrap">
+          <form class="hero-search" id="heroSearch" role="search" autocomplete="off">
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="heroQ" type="search" placeholder="Ehet-e a kutya szőlőt? Keress ételt vagy növényt…" aria-label="Étel vagy növény keresése" aria-controls="heroResults">
+            <div class="seg seg-sm" id="heroAnimal" role="group" aria-label="Állat">
+              <button type="button" data-animal="dog" aria-pressed="true">Kutya</button>
+              <button type="button" data-animal="cat" aria-pressed="false">Macska</button>
+            </div>
+          </form>
+          <div id="heroResults" class="hero-results" aria-live="polite" hidden></div>
         </div>
       </div>
       <div class="hero-photo">
-        <img src="img/hero.jpg" alt="Egymás mellett békésen alvó kutya és macska" width="740" height="190">
+        <picture><source srcset="img/hero.webp" type="image/webp"><img src="img/hero.jpg" alt="Egymás mellett békésen alvó kutya és macska" width="740" height="190" fetchpriority="high" decoding="async"></picture>
       </div>
     </div>
+
+    <section id="dash" class="dash" aria-labelledby="dashTitle" hidden>
+      <div class="dash-head">
+        <h2 id="dashTitle">Az állataid</h2>
+        <a class="ghost" href="#cal-pet"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Új állat</a>
+      </div>
+      <div id="dashCards" class="dash-cards"></div>
+    </section>
+    <section id="dashEmpty" class="dash-empty" hidden>
+      <div class="dash-empty-ic"><svg class="ic" aria-hidden="true"><use href="#i-paw"/></svg></div>
+      <div>
+        <h2>Vedd fel az állatodat</h2>
+        <p>Naptár, oltási terv és testsúlykövetés egy helyen. Elég a nevét megadni, regisztráció nélkül.</p>
+      </div>
+      <a class="primary" href="#cal-pet">Állat felvétele</a>
+    </section>
 
     <div class="cards4">
       <a class="tile t-green" href="#food-dog">
@@ -281,6 +311,14 @@
     <h1 class="vtitle">Naptár</h1>
     <div class="cal-layout">
       <div>
+        <div class="cal-tools">
+          <div class="seg" id="calMode" role="group" aria-label="Nézet">
+            <button type="button" data-mode="month" aria-pressed="true">Hónap</button>
+            <button type="button" data-mode="list" aria-pressed="false">Lista</button>
+          </div>
+          <button type="button" id="newEvBtn" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Új esemény</button>
+        </div>
+        <div id="monthView">
         <div class="cal-head">
           <button id="prev" aria-label="Előző hónap">‹</button>
           <h2 id="monthLabel"></h2>
@@ -292,14 +330,17 @@
         </div>
         <div id="grid" class="grid days"></div>
         <div id="dayDialogWrap" class="card" hidden>
-          <h3 id="dayTitle"></h3>
+          <h2 id="dayTitle"></h2>
           <ul id="dayList" class="upcoming"></ul>
+          <button type="button" id="dayAdd" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Esemény erre a napra</button>
         </div>
+        </div>
+        <div id="agendaView" hidden><div id="agendaList"></div></div>
       </div>
 
       <div>
         <div class="card" id="petsCard">
-          <h3>Állataim</h3>
+          <h2>Állataim</h2>
           <ul id="petList" class="petlist"></ul>
           <p id="petEmpty" class="muted small">Még nincs állatod felvéve. Add meg a nevét és a születési dátumát, és az oldal kiszámolja az oltási tervét.</p>
           <p id="petHint" class="muted small" hidden>Rákattintva egy állat nevére, csak az ő eseményei látszanak. Újra kattintva minden megjelenik.</p>
@@ -331,8 +372,34 @@
           </form>
         </div>
 
-        <form id="evForm" class="card" autocomplete="off">
-          <h3 id="formTitle">Új emlékeztető</h3>
+
+
+        <div class="card">
+          <h2>Közelgő események</h2>
+          <ul id="upcoming" class="upcoming"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Mentés és átvitel</h2>
+          <p class="muted small">Az adataid <strong>csak ebben a böngészőben</strong> tárolódnak, nincs regisztráció és nincs szerver. Ha törlöd a böngészőadatokat, elvesznek, ezért érdemes menteni.</p>
+          <div class="btns wrap-btns">
+            <button id="exportIcs" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-phone2"/></svg>Telefon naptárba (.ics)</button>
+            <button id="exportJson" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Mentés fájlba</button>
+            <button id="importJsonBtn" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Betöltés fájlból</button>
+            <input id="importJson" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="muted small">Az .ics fájlt megnyitva a telefon naptára (Google, Apple, Outlook) felveszi az eseményeket, és értesít előtte.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="evDrawer" class="drawer" hidden>
+    <div class="drawer-bg" data-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <button type="button" class="drawer-x" data-close aria-label="Bezárás"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <form id="evForm" class="evform" autocomplete="off">
+          <h2 id="formTitle">Új emlékeztető</h2>
           <label>Állat neve
             <input name="pet" required maxlength="40" list="petNames" placeholder="pl. Bodri">
             <datalist id="petNames"></datalist>
@@ -368,44 +435,26 @@
           </label>
           <div class="btns">
             <button type="submit" class="primary" id="saveBtn">Mentés</button>
-            <button type="button" id="cancelEdit" class="ghost" hidden>Mégse</button>
+            <button type="button" id="cancelEdit" class="ghost">Mégse</button>
           </div>
         </form>
-
-        <div class="card">
-          <h3>Közelgő események</h3>
-          <ul id="upcoming" class="upcoming"></ul>
-        </div>
-
-        <div class="card">
-          <h3>Mentés és átvitel</h3>
-          <p class="muted small">Az adataid <strong>csak ebben a böngészőben</strong> tárolódnak, nincs regisztráció és nincs szerver. Ha törlöd a böngészőadatokat, elvesznek, ezért érdemes menteni.</p>
-          <div class="btns wrap-btns">
-            <button id="exportIcs" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-phone2"/></svg>Telefon naptárba (.ics)</button>
-            <button id="exportJson" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Mentés fájlba</button>
-            <button id="importJsonBtn" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Betöltés fájlból</button>
-            <input id="importJson" type="file" accept="application/json,.json" hidden>
-          </div>
-          <p class="muted small">Az .ics fájlt megnyitva a telefon naptára (Google, Apple, Outlook) felveszi az eseményeket, és értesít előtte.</p>
-        </div>
-      </div>
     </div>
-  </section>
+  </div>
 
   <!-- ============ TIPPEK ============ -->
   <section id="view-tips" class="view" hidden>
     <h1 class="vtitle">Praktikus tippek</h1>
     <div class="tips">
-      <article class="tip"><h3>Friss víz</h3><p>Mindig legyen elérhető tiszta víz. Naponta cseréld, és mosd el a tálat. Macskáknak több helyen is tehetsz ki vizet.</p></article>
-      <article class="tip"><h3>Fogápolás</h3><p>A fogkő gyulladást okoz. Rendszeres fogmosás vagy fogtisztító jutalomfalat segít, és az éves kontrollon nézesd meg a fogait.</p></article>
-      <article class="tip"><h3>Mozgás és játék</h3><p>A kutyának naponta többször kell séta, a macskának játék (horgászbot, kaparófa). Életkorhoz és fajtához igazítsd.</p></article>
-      <article class="tip"><h3>Kullancsellenőrzés</h3><p>Séta után nézd át a kutya bundáját, különösen a fül, nyak és hasalja környékét. A kullancsot csipesszel, tövéből távolítsd el.</p></article>
-      <article class="tip"><h3>Hőség</h3><p>Soha ne hagyd az állatot a zárt, napon álló autóban, mert percek alatt életveszélyessé válhat. Nyáron a séta legyen reggel vagy este.</p></article>
-      <article class="tip"><h3>Gyógyszerek</h3><p>Emberi gyógyszert (pl. paracetamol, ibuprofen) ne adj az állatnak. Tartsd elzárva a gyógyszereket és a tisztítószereket.</p></article>
-      <article class="tip"><h3>Növények</h3><p>A liliom macskáknak nagyon mérgező. Vásárlás előtt nézd meg a szobanövényeket és a csokrokat.</p></article>
-      <article class="tip"><h3>Testsúly</h3><p>Rendszeresen ellenőrizd a súlyát. Az elhízás megrövidíti az életet. A jutalomfalatot számítsd bele az adagba.</p></article>
-      <article class="tip"><h3>Alom és higiénia</h3><p>A macskaalmot naponta szedd ki, és mindig legyen több alom is, mint ahány macska van. Rendszeresen kefélj, főleg hosszú szőrű állatnál.</p></article>
-      <article class="tip"><h3>Chip és azonosító</h3><p>Tartsd naprakészen a chip adatbázisban a telefonszámodat. Sétára vigyél azonosítót, hogy elveszés esetén gyorsan visszakerülhessen.</p></article>
+      <article class="tip"><h2>Friss víz</h2><p>Mindig legyen elérhető tiszta víz. Naponta cseréld, és mosd el a tálat. Macskáknak több helyen is tehetsz ki vizet.</p></article>
+      <article class="tip"><h2>Fogápolás</h2><p>A fogkő gyulladást okoz. Rendszeres fogmosás vagy fogtisztító jutalomfalat segít, és az éves kontrollon nézesd meg a fogait.</p></article>
+      <article class="tip"><h2>Mozgás és játék</h2><p>A kutyának naponta többször kell séta, a macskának játék (horgászbot, kaparófa). Életkorhoz és fajtához igazítsd.</p></article>
+      <article class="tip"><h2>Kullancsellenőrzés</h2><p>Séta után nézd át a kutya bundáját, különösen a fül, nyak és hasalja környékét. A kullancsot csipesszel, tövéből távolítsd el.</p></article>
+      <article class="tip"><h2>Hőség</h2><p>Soha ne hagyd az állatot a zárt, napon álló autóban, mert percek alatt életveszélyessé válhat. Nyáron a séta legyen reggel vagy este.</p></article>
+      <article class="tip"><h2>Gyógyszerek</h2><p>Emberi gyógyszert (pl. paracetamol, ibuprofen) ne adj az állatnak. Tartsd elzárva a gyógyszereket és a tisztítószereket.</p></article>
+      <article class="tip"><h2>Növények</h2><p>A liliom macskáknak nagyon mérgező. Vásárlás előtt nézd meg a szobanövényeket és a csokrokat.</p></article>
+      <article class="tip"><h2>Testsúly</h2><p>Rendszeresen ellenőrizd a súlyát. Az elhízás megrövidíti az életet. A jutalomfalatot számítsd bele az adagba.</p></article>
+      <article class="tip"><h2>Alom és higiénia</h2><p>A macskaalmot naponta szedd ki, és mindig legyen több alom is, mint ahány macska van. Rendszeresen kefélj, főleg hosszú szőrű állatnál.</p></article>
+      <article class="tip"><h2>Chip és azonosító</h2><p>Tartsd naprakészen a chip adatbázisban a telefonszámodat. Sétára vigyél azonosítót, hogy elveszés esetén gyorsan visszakerülhessen.</p></article>
     </div>
   </section>
 
@@ -645,6 +694,7 @@
             <tr><td>Testsúly-mérések</td><td>Testsúlykövetés, diagram</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
             <tr><td>Telefonszámok (állatorvos, ügyelet)</td><td>Egy kattintásos hívás mérgezés gyanúja esetén</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
             <tr><td>Hogy elolvastad a tájékoztató sávot</td><td>Hogy ne jelenjen meg újra és újra</td><td>Helyi tároló</td></tr>
+            <tr><td>A választott megjelenés (világos, sötét vagy automatikus)</td><td>Hogy a következő látogatáskor is úgy jelenjen meg</td><td>Helyi tároló</td></tr>
             <tr><td>Az oldal fájljai</td><td>Offline működés (telepíthető alkalmazás)</td><td>A böngésző gyorsítótára, frissítéskor cserélődik</td></tr>
           </tbody>
         </table>
@@ -728,6 +778,22 @@
 <div id="notice" class="notice-bar" role="region" aria-label="Tájékoztatás az adattárolásról" hidden>
   <p>Az oldal <strong>nem használ sütiket és követést</strong>. A naptár, az állatprofilok és a többi adatod csak a böngésződben tárolódik, nem kerül hozzánk. <a href="#privacy">Részletek</a></p>
   <button type="button" id="noticeOk" class="primary">Rendben</button>
+</div>
+
+<div id="qs" class="qs" hidden>
+  <div class="qs-bg" data-close></div>
+  <div class="qs-panel" role="dialog" aria-modal="true" aria-label="Keresés">
+    <div class="qs-bar">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="qsQ" type="search" placeholder="Keress ételt, növényt vagy oldalt…" aria-label="Keresés" autocomplete="off">
+      <div class="seg seg-sm" id="qsAnimal" role="group" aria-label="Állat">
+        <button type="button" data-animal="dog" aria-pressed="true">Kutya</button>
+        <button type="button" data-animal="cat" aria-pressed="false">Macska</button>
+      </div>
+      <button type="button" class="qs-esc" data-close aria-label="Bezárás">Esc</button>
+    </div>
+    <div id="qsResults" class="sresults" aria-live="polite"></div>
+  </div>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

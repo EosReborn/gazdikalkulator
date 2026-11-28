@@ -7,8 +7,11 @@
 - **Egészség & Oltások**: oltási és féregtelenítési terv generátor a születési dátumból.
 - **Naptár**: oltások, féregtelenítés, állatorvosi időpontok több állatra, `.ics` exporttal a telefon naptárába.
 - **Eszközök**: etetési adag kalkulátor és testsúlykövetés diagrammal.
+- **Gyors kereső**: a kezdőlapon és a fejlécben (Ctrl/Cmd+K vagy `/`), ételekre, növényekre és oldalakra.
+- **Személyes kezdőlap**: az állatok következő eseménye és utolsó testsúlya.
+- **Megjelenés**: világos, sötét vagy automatikus téma (a böngészőben tárolva).
 
 Nincs build és nincs szerver: sima HTML/CSS/JS, az adatok a böngészőben (localStorage) tárolódnak. Telepíthető alkalmazásként (PWA) is használható.
 
-Arculat: `#72967C` zöld, `#D49B65` narancs, `#FAF6EF` krém, Inter betűtípus (OFL licenc, `fonts/`).
+Arculat: `#72967C` zöld, `#D49B65` narancs, Inter betűtípus (OFL licenc, `fonts/`). Az üzemeltető adatai a `data/site.js` fájlban adhatók meg.
 Az étel- és növényadatok a `data/` mappában vannak. Közzététel előtt érdemes állatorvossal ellenőriztetni.

@@ -1,8 +1,8 @@
 // Egyszerű service worker: hálózat először, ha nincs net, a gyorsítótárból szolgál ki (offline működés).
-var CACHE = "gazdikucko-v5";
+var CACHE = "gazdikucko-v7";
 var ASSETS = ["./", "index.html", "style.css", "app.js", "data/foods.js", "data/plants.js", "data/site.js", "manifest.webmanifest",
   "fonts/inter-latin-wght-normal.woff2", "fonts/inter-latin-ext-wght-normal.woff2",
-  "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.png", "icons/logo-dark.png", "img/hero.jpg"];
+  "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.webp", "icons/logo-dark.webp", "img/hero.webp", "img/hero.jpg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
