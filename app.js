@@ -1080,12 +1080,16 @@
     var kgs = pts.map(function (p) { return p.kg; });
     var min = Math.min.apply(null, kgs), max = Math.max.apply(null, kgs);
     var pad = Math.max((max - min) * 0.15, 0.5);
-    var lo = Math.max(0, min - pad), hi = max + pad;
+    // "kerek" tengelylépés (1, 2, 5 × 10^n), hogy a tengelyfeliratok szép számok legyenek
+    var rawStep = (max - min + 2 * pad) / 4, mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10)), nrm = rawStep / mag;
+    var step = (nrm <= 1 ? 1 : nrm <= 2 ? 2 : nrm <= 5 ? 5 : 10) * mag;
+    var lo = Math.max(0, Math.floor((min - pad) / step + 1e-9) * step), hi = Math.ceil((max + pad) / step - 1e-9) * step;
+    var nTicks = Math.round((hi - lo) / step);
     var t0 = pts[0].t, t1 = pts[pts.length - 1].t;
     var X = function (t) { return t1 === t0 ? m.l + (W - m.l - m.r) / 2 : m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r); };
     var Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
-    for (var i = 0; i <= 4; i++) {
-      var v = lo + (hi - lo) * i / 4, y = Y(v);
+    for (var i = 0; i <= nTicks; i++) {
+      var v = lo + step * i, y = Y(v);
       svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, "class": "ch-grid" }));
       svg.appendChild(svgEl("text", { x: m.l - 6, y: y + 4, "text-anchor": "end", "class": "ch-text" }, kgFmt(v)));
     }
