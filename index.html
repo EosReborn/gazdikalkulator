@@ -27,6 +27,7 @@
       <a href="#plants" data-view="plants"><span aria-hidden="true">🌿</span>Növények</a>
       <a href="#health" data-view="health"><span aria-hidden="true">🛡️</span>Egészség &amp; Oltások</a>
       <a href="#cal" data-view="cal"><span aria-hidden="true">📅</span>Naptár</a>
+      <a href="#tools" data-view="tools"><span aria-hidden="true">⚖️</span>Eszközök</a>
       <a href="#tips" data-view="tips"><span aria-hidden="true">💡</span>Tippek</a>
     </nav>
     <a class="sos" href="#poison">🚨 <span>Mérgezés?</span></a>
@@ -362,6 +363,98 @@
       <article class="tip"><h3>🧹 Alom és higiénia</h3><p>A macskaalmot naponta szedd ki, és mindig legyen több alom is, mint ahány macska van. Rendszeresen kefélj, főleg hosszú szőrű állatnál.</p></article>
       <article class="tip"><h3>🪪 Chip és azonosító</h3><p>Tartsd naprakészen a chip adatbázisban a telefonszámodat. Sétára vigyél azonosítót, hogy elveszés esetén gyorsan visszakerülhessen.</p></article>
     </div>
+  </section>
+
+  <!-- ============ ESZKÖZÖK ============ -->
+  <section id="view-tools" class="view" hidden>
+    <h1 class="vtitle">Eszközök</h1>
+
+    <article class="panel" id="feedPanel">
+      <h2>🥣 Etetési adag kalkulátor</h2>
+      <p class="muted small">Az állat súlya és élethelyzete alapján kiszámoljuk a napi energiaigényt, és hogy ez hány gramm táp. Ez kiindulási érték, nem előírás.</p>
+      <form id="feedForm" class="planform" autocomplete="off">
+        <label>Mentett állat
+          <select id="feedPet"></select>
+        </label>
+        <label>Faj
+          <select id="feedSpecies">
+            <option value="dog">🐶 Kutya</option>
+            <option value="cat">🐱 Macska</option>
+          </select>
+        </label>
+        <label>Testsúly (kg)
+          <input id="feedWeight" type="number" step="0.1" min="0.3" max="100" required placeholder="pl. 12,5">
+        </label>
+        <label>Korcsoport
+          <select id="feedAge">
+            <option value="baby">Kölyök (kb. 4 hónapos korig)</option>
+            <option value="grow">Növésben (4 hónap – 1 év)</option>
+            <option value="adult" selected>Felnőtt</option>
+            <option value="senior">Idős (kutya kb. 7+, macska 11+ év)</option>
+          </select>
+        </label>
+        <label>Ivartalanított?
+          <select id="feedNeutered">
+            <option value="yes">Igen</option>
+            <option value="no">Nem</option>
+          </select>
+        </label>
+        <label>Aktivitás
+          <select id="feedActivity">
+            <option value="low">Alacsony (kényelmes)</option>
+            <option value="normal" selected>Normál</option>
+            <option value="high">Magas (sok mozgás)</option>
+          </select>
+        </label>
+        <label>Cél
+          <select id="feedGoal">
+            <option value="keep" selected>Súlytartás</option>
+            <option value="lose">Fogyás</option>
+            <option value="gain">Hízás</option>
+          </select>
+        </label>
+        <label id="feedIdealWrap" hidden>Ideális testsúly (kg)
+          <input id="feedIdeal" type="number" step="0.1" min="0.3" max="100" placeholder="állatorvossal egyeztetve">
+        </label>
+        <label>Táp típusa
+          <select id="feedFoodType">
+            <option value="dry" selected>Száraz táp</option>
+            <option value="wet">Nedves táp / konzerv</option>
+            <option value="other">Egyéb (saját érték)</option>
+          </select>
+        </label>
+        <label>Energiatartalom (kcal / 100 g)
+          <input id="feedKcal" type="number" step="1" min="30" max="600" value="360" required>
+        </label>
+        <button type="submit" class="primary">Számolás</button>
+      </form>
+      <p class="muted small">Az energiatartalmat a táp csomagolásán találod („metabolizálható energia”, ME). Ha kcal/kg-ban adják meg, oszd el 10-zel.</p>
+      <div id="feedOut" hidden></div>
+    </article>
+
+    <article class="panel" id="weightPanel">
+      <h2>⚖️ Testsúlykövetés</h2>
+      <p id="wEmpty" class="muted">Előbb vedd fel az állatodat: <a href="#cal">Naptár → Állataim → + Új állat</a>.</p>
+      <div id="wBody">
+        <div class="planform">
+          <label>Állat
+            <select id="wPet"></select>
+          </label>
+        </div>
+        <form id="wForm" class="planform" autocomplete="off">
+          <label>Dátum
+            <input id="wDate" type="date" required>
+          </label>
+          <label>Testsúly (kg)
+            <input id="wKg" type="number" step="0.05" min="0.05" max="150" required placeholder="pl. 12,5">
+          </label>
+          <button type="submit" class="primary">Mérés hozzáadása</button>
+        </form>
+        <div class="chartwrap"><svg id="wChart" class="chart" role="img" aria-label="Testsúly alakulása"></svg></div>
+        <p id="wSummary" class="small"></p>
+        <ul id="wList" class="upcoming"></ul>
+      </div>
+    </article>
   </section>
 
   <!-- ============ MÉRGEZŐ NÖVÉNYEK ============ -->
