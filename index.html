@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gazdi Segéd – mit ehet a kutya és a macska + oltási naptár</title>
+<meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, valamint naptár oltásokhoz és állatorvosi időpontokhoz.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>🐾 Gazdi Segéd</h1>
+    <p class="tagline">Kutya- és macskatulajdonosoknak. Ingyenes, regisztráció nélkül.</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-food" data-tab="food" aria-selected="true">🍖 Mit ehet?</button>
+      <button role="tab" id="tab-cal" data-tab="cal" aria-selected="false">📅 Naptár</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="alert" role="note">
+    ⚠️ <strong>Mérgezés gyanúja esetén azonnal hívd az állatorvosodat vagy az ügyeletet!</strong>
+    Az oldal tájékoztató jellegű, nem helyettesíti az állatorvosi tanácsot.
+  </div>
+
+  <!-- MIT EHET -->
+  <section id="panel-food" class="panel" aria-labelledby="tab-food">
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Keress ételt, pl. csokoládé, alma…" aria-label="Étel keresése" autocomplete="off">
+      <div class="seg" id="animalSeg" role="group" aria-label="Állat">
+        <button data-animal="dog" aria-pressed="true">🐶 Kutya</button>
+        <button data-animal="cat" aria-pressed="false">🐱 Macska</button>
+      </div>
+    </div>
+    <div class="chips" id="statusChips" role="group" aria-label="Szűrés státusz szerint">
+      <button data-status="all" aria-pressed="true">Mind</button>
+      <button data-status="ok" aria-pressed="false" class="c-ok">🟢 Adható</button>
+      <button data-status="kis" aria-pressed="false" class="c-kis">🟡 Módjával</button>
+      <button data-status="tilos" aria-pressed="false" class="c-tilos">🔴 Veszélyes</button>
+    </div>
+    <p id="count" class="muted" aria-live="polite"></p>
+    <ul id="foodList" class="foods"></ul>
+  </section>
+
+  <!-- NAPTÁR -->
+  <section id="panel-cal" class="panel" hidden aria-labelledby="tab-cal">
+    <div class="cal-layout">
+      <div>
+        <div class="cal-head">
+          <button id="prev" aria-label="Előző hónap">‹</button>
+          <h2 id="monthLabel"></h2>
+          <button id="next" aria-label="Következő hónap">›</button>
+          <button id="today" class="ghost">Ma</button>
+        </div>
+        <div class="grid dow" aria-hidden="true">
+          <span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span>
+        </div>
+        <div id="grid" class="grid days"></div>
+      </div>
+
+      <div>
+        <form id="evForm" class="card" autocomplete="off">
+          <h3 id="formTitle">Új emlékeztető</h3>
+          <label>Állat neve
+            <input name="pet" required maxlength="40" list="petNames" placeholder="pl. Bodri">
+            <datalist id="petNames"></datalist>
+          </label>
+          <label>Faj
+            <select name="species">
+              <option value="dog">🐶 Kutya</option>
+              <option value="cat">🐱 Macska</option>
+            </select>
+          </label>
+          <label>Mi lesz?
+            <select name="type" id="evType"></select>
+          </label>
+          <div class="row2">
+            <label>Dátum
+              <input name="date" type="date" required>
+            </label>
+            <label>Időpont <span class="muted">(nem kötelező)</span>
+              <input name="time" type="time">
+            </label>
+          </div>
+          <label>Ismétlődés
+            <select name="repeat" id="evRepeat">
+              <option value="none">Nem ismétlődik</option>
+              <option value="monthly">Havonta</option>
+              <option value="3m">3 havonta</option>
+              <option value="6m">6 havonta</option>
+              <option value="yearly">Évente</option>
+            </select>
+          </label>
+          <label>Megjegyzés
+            <textarea name="note" rows="2" maxlength="300" placeholder="pl. rendelő neve, oltási könyv"></textarea>
+          </label>
+          <div class="btns">
+            <button type="submit" class="primary" id="saveBtn">Mentés</button>
+            <button type="button" id="cancelEdit" class="ghost" hidden>Mégse</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>Közelgő események</h3>
+          <ul id="upcoming" class="upcoming"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Mentés és átvitel</h3>
+          <p class="muted small">Az adataid <strong>csak ebben a böngészőben</strong> tárolódnak, nincs regisztráció és nincs szerver. Ha törlöd a böngészőadatokat, elvesznek, ezért érdemes menteni.</p>
+          <div class="btns wrap-btns">
+            <button id="exportIcs" class="primary">📲 Telefon naptárba (.ics)</button>
+            <button id="exportJson" class="ghost">💾 Mentés fájlba</button>
+            <button id="importJsonBtn" class="ghost">📂 Betöltés fájlból</button>
+            <input id="importJson" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="muted small">Az .ics fájlt megnyitva a telefon naptára (Google, Apple, Outlook) felveszi az eseményeket, és értesít előtte.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="dayDialogWrap" class="dayinfo card" hidden>
+      <h3 id="dayTitle"></h3>
+      <ul id="dayList" class="upcoming"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>Az információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Minden állat más, kétség esetén kérdezd meg az állatorvosodat.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data/foods.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
