@@ -3,23 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kutya & Macska Gondozó – mit ehet, oltások, naptár</title>
+<title>GazdiKuckó – mit ehet a kutya és a macska, oltások, naptár</title>
 <meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, oltási tudnivalók, naptár emlékeztetőkkel és praktikus tippek.">
-<meta name="theme-color" content="#f08a24">
+<meta name="theme-color" content="#72967C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gondozó">
+<meta name="apple-mobile-web-app-title" content="GazdiKuckó">
+<meta property="og:title" content="GazdiKuckó">
+<meta property="og:description" content="Minden, ami a boldog tappancsokhoz kell.">
+<meta property="og:image" content="https://gazdikucko.hu/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="top">
   <div class="bar">
-    <a class="brand" href="#home" aria-label="Kutya & Macska Gondozó, kezdőlap">
-      <span class="logo" aria-hidden="true">🐾</span>
-      <span>Kutya &amp; Macska<br>Gondozó</span>
+    <a class="brand" href="#home" aria-label="GazdiKuckó, kezdőlap">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="icons/logo-dark.png">
+        <img src="icons/logo.png" alt="GazdiKuckó" width="190" height="44">
+      </picture>
     </a>
     <nav class="nav" id="nav" aria-label="Főmenü">
       <a href="#home" data-view="home"><span aria-hidden="true">🏠</span>Kezdőlap</a>
@@ -41,12 +51,15 @@
   <section id="view-home" class="view">
     <div class="hero">
       <div class="hero-text">
-        <h1>Minden egy helyen a kutyád és a macskád boldog, egészséges életéért <span class="heart">🧡</span></h1>
-        <p>Hasznos útmutatók, élelmiszer-listák, oltási emlékeztető és praktikus tippek – ingyenesen, regisztráció nélkül.</p>
+        <h1>Minden, ami a <em>boldog tappancsokhoz</em> kell</h1>
+        <p>Hasznos útmutatók, élelmiszer-listák, oltási emlékeztető és praktikus tippek a kutyád és a macskád egészségéért. Ingyenesen, regisztráció nélkül.</p>
+        <div class="hero-cta">
+          <a class="primary" href="#food">🍖 Mit ehet az állatom?</a>
+          <a class="ghost" href="#cal">📅 Naptár megnyitása</a>
+        </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <span class="pet pet-dog">🐶</span><span class="pet pet-cat">🐱</span>
-        <img class="hero-img" src="img/hero.jpg" alt="" onerror="this.remove()">
+      <div class="hero-photo">
+        <img src="img/hero.jpg" alt="Egymás mellett békésen alvó kutya és macska" width="740" height="190">
       </div>
     </div>
 
