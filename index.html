@@ -3,30 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gazdi Segéd – mit ehet a kutya és a macska + oltási naptár</title>
-<meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, valamint naptár oltásokhoz és állatorvosi időpontokhoz.">
+<title>Kutya & Macska Gondozó – mit ehet, oltások, naptár</title>
+<meta name="description" content="Ingyenes, regisztráció nélküli oldal kutya- és macskatulajdonosoknak: mit ehet a kutya és a macska, oltási tudnivalók, naptár emlékeztetőkkel és praktikus tippek.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
 <header class="top">
-  <div class="wrap">
-    <h1>🐾 Gazdi Segéd</h1>
-    <p class="tagline">Kutya- és macskatulajdonosoknak. Ingyenes, regisztráció nélkül.</p>
-    <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-food" data-tab="food" aria-selected="true">🍖 Mit ehet?</button>
-      <button role="tab" id="tab-cal" data-tab="cal" aria-selected="false">📅 Naptár</button>
+  <div class="bar">
+    <a class="brand" href="#home" aria-label="Kutya & Macska Gondozó, kezdőlap">
+      <span class="logo" aria-hidden="true">🐾</span>
+      <span>Kutya &amp; Macska<br>Gondozó</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Főmenü">
+      <a href="#home" data-view="home"><span aria-hidden="true">🏠</span>Kezdőlap</a>
+      <a href="#food" data-view="food"><span aria-hidden="true">🍖</span>Mit ehet?</a>
+      <a href="#health" data-view="health"><span aria-hidden="true">🛡️</span>Egészség &amp; Oltások</a>
+      <a href="#cal" data-view="cal"><span aria-hidden="true">📅</span>Naptár</a>
+      <a href="#tips" data-view="tips"><span aria-hidden="true">💡</span>Tippek</a>
     </nav>
+    <button class="searchBtn" id="searchBtn" aria-label="Étel keresése">🔍</button>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="alert" role="note">
-    ⚠️ <strong>Mérgezés gyanúja esetén azonnal hívd az állatorvosodat vagy az ügyeletet!</strong>
-    Az oldal tájékoztató jellegű, nem helyettesíti az állatorvosi tanácsot.
-  </div>
+<main class="page">
 
-  <!-- MIT EHET -->
-  <section id="panel-food" class="panel" aria-labelledby="tab-food">
+  <!-- ============ KEZDŐLAP ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Minden egy helyen a kutyád és a macskád boldog, egészséges életéért <span class="heart">🧡</span></h1>
+        <p>Hasznos útmutatók, élelmiszer-listák, oltási emlékeztető és praktikus tippek – ingyenesen, regisztráció nélkül.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="pet pet-dog">🐶</span><span class="pet pet-cat">🐱</span>
+        <img class="hero-img" src="img/hero.jpg" alt="" onerror="this.remove()">
+      </div>
+    </div>
+
+    <div class="cards4">
+      <a class="tile t-green" href="#food-dog">
+        <div class="tile-body">
+          <h2><span class="ico">🐶</span>Mit ehet a kutya?</h2>
+          <p>Részletes, könnyen átlátható lista, mi biztonságos és mi tiltott.</p>
+        </div><span class="go ok" aria-hidden="true">✓</span>
+      </a>
+      <a class="tile t-peach" href="#food-cat">
+        <div class="tile-body">
+          <h2><span class="ico">🐱</span>Mit ehet a macska?</h2>
+          <p>Részletes, könnyen átlátható lista, mi biztonságos és mi tiltott.</p>
+        </div><span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="tile t-blue" href="#cal">
+        <div class="tile-body">
+          <h2><span class="ico">📅</span>Naptár</h2>
+          <p>Jegyezd fel a fontos dátumokat, pl. oltás, féregtelenítés, állatorvosi kontroll.</p>
+        </div><span class="go blue" aria-hidden="true">→</span>
+      </a>
+      <a class="tile t-purple" href="#health">
+        <div class="tile-body">
+          <h2><span class="ico">🛡️</span>Egészség &amp; Oltások</h2>
+          <p>Ajánlott oltások, megelőzés, gyakori betegségek.</p>
+        </div><span class="go purple" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="home-bottom">
+      <section class="panel mycal" aria-labelledby="myCalTitle">
+        <h2 id="myCalTitle">Az én állatnaptáram</h2>
+        <div class="mycal-body">
+          <div class="mini">
+            <div class="mini-head">
+              <button id="miniPrev" aria-label="Előző hónap">‹</button>
+              <strong id="miniLabel"></strong>
+              <button id="miniNext" aria-label="Következő hónap">›</button>
+            </div>
+            <div class="mini-grid mini-dow" aria-hidden="true">
+              <span>H</span><span>K</span><span>Sz</span><span>Cs</span><span>P</span><span>Sz</span><span>V</span>
+            </div>
+            <div class="mini-grid" id="miniGrid"></div>
+          </div>
+          <div class="reminders">
+            <h3>Közelgő emlékeztetők</h3>
+            <ul id="miniUpcoming" class="rem-list"></ul>
+            <a class="addBtn" id="miniAdd" href="#cal-new">+ Esemény hozzáadása</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel quick" aria-labelledby="quickTitle">
+        <h2 id="quickTitle"><span aria-hidden="true">💡</span> Gyors tippek</h2>
+        <ul class="checks">
+          <li>Rendszeres oltások és féregtelenítés</li>
+          <li>Kiegyensúlyozott, fajnak megfelelő étrend</li>
+          <li>Mindig friss, tiszta víz</li>
+          <li>Életkornak megfelelő mozgás és játék</li>
+        </ul>
+        <a class="more" href="#tips">Összes tipp →</a>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ MIT EHET ============ -->
+  <section id="view-food" class="view" hidden>
+    <h1 class="vtitle">Mit ehet a kutya és a macska?</h1>
+    <div class="alert" role="note">
+      ⚠️ <strong>Mérgezés gyanúja esetén azonnal hívd az állatorvosodat vagy az ügyeletet!</strong>
+      A lista tájékoztató jellegű, nem helyettesíti az állatorvosi tanácsot.
+    </div>
     <div class="toolbar">
       <input id="q" type="search" placeholder="Keress ételt, pl. csokoládé, alma…" aria-label="Étel keresése" autocomplete="off">
       <div class="seg" id="animalSeg" role="group" aria-label="Állat">
@@ -36,16 +120,76 @@
     </div>
     <div class="chips" id="statusChips" role="group" aria-label="Szűrés státusz szerint">
       <button data-status="all" aria-pressed="true">Mind</button>
-      <button data-status="ok" aria-pressed="false" class="c-ok">🟢 Adható</button>
-      <button data-status="kis" aria-pressed="false" class="c-kis">🟡 Módjával</button>
-      <button data-status="tilos" aria-pressed="false" class="c-tilos">🔴 Veszélyes</button>
+      <button data-status="ok" aria-pressed="false">🟢 Adható</button>
+      <button data-status="kis" aria-pressed="false">🟡 Módjával</button>
+      <button data-status="tilos" aria-pressed="false">🔴 Veszélyes</button>
     </div>
     <p id="count" class="muted" aria-live="polite"></p>
     <ul id="foodList" class="foods"></ul>
   </section>
 
-  <!-- NAPTÁR -->
-  <section id="panel-cal" class="panel" hidden aria-labelledby="tab-cal">
+  <!-- ============ EGÉSZSÉG & OLTÁSOK ============ -->
+  <section id="view-health" class="view" hidden>
+    <h1 class="vtitle">Egészség &amp; Oltások</h1>
+    <div class="alert" role="note">
+      ℹ️ Az alábbiak általános irányelvek. A pontos oltási és féregtelenítési rendet mindig az állatorvosoddal egyeztesd, mert az az állat korától, egészségi állapotától és az oltóanyagtól függ.
+    </div>
+
+    <div class="two">
+      <article class="panel">
+        <h2>🐶 Kutya</h2>
+        <table class="tbl">
+          <thead><tr><th>Mikor</th><th>Mi</th></tr></thead>
+          <tbody>
+            <tr><td>Kölyökkortól, kb. 2 hetente 12 hetes korig</td><td>Féregtelenítés</td></tr>
+            <tr><td>Kb. 8 hetes kor</td><td>Első kombinált oltás (szopornyica, parvovírus, fertőző májgyulladás, légúti betegségek)</td></tr>
+            <tr><td>Kb. 12 hetes kor</td><td>Ismétlő kombinált oltás és az első veszettség elleni oltás</td></tr>
+            <tr><td>Évente</td><td>Veszettség elleni oltás (Magyarországon kutyáknak kötelező) és a kombinált oltás emlékeztetője</td></tr>
+            <tr><td>Felnőttként kb. 3 havonta</td><td>Féregtelenítés</td></tr>
+            <tr><td>Szezonban, szer szerint (általában havonta)</td><td>Kullancs- és bolhavédelem</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">Magyarországon a kutyák transzponderes megjelölése (chip) is kötelező.</p>
+      </article>
+
+      <article class="panel">
+        <h2>🐱 Macska</h2>
+        <table class="tbl">
+          <thead><tr><th>Mikor</th><th>Mi</th></tr></thead>
+          <tbody>
+            <tr><td>Kiscica kortól, kb. 2 hetente 12 hetes korig</td><td>Féregtelenítés</td></tr>
+            <tr><td>Kb. 8–9 hetes kor</td><td>Első kombinált oltás (macska-parvovírus, calici- és herpeszvírus)</td></tr>
+            <tr><td>3–4 héttel később</td><td>Ismétlő kombinált oltás</td></tr>
+            <tr><td>Kb. 12 hetes kor, majd évente</td><td>Veszettség elleni oltás (macskáknál nem mindig kötelező, de ajánlott, és külföldi utazáshoz kell)</td></tr>
+            <tr><td>Évente</td><td>Kombinált oltás emlékeztetője és állatorvosi kontroll</td></tr>
+            <tr><td>Felnőttként kb. 3 havonta</td><td>Féregtelenítés</td></tr>
+            <tr><td>Szezonban, szer szerint</td><td>Kullancs- és bolhavédelem (a kutyáknak szánt szer macskának veszélyes lehet!)</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">Kutyáknak szánt bolha- és kullancsellenes szert (különösen permetrint tartalmazót) soha ne használj macskán.</p>
+      </article>
+    </div>
+
+    <article class="panel warn">
+      <h2>🚨 Mikor menj azonnal állatorvoshoz?</h2>
+      <ul class="plain">
+        <li>Ismételt hányás vagy hasmenés, különösen ha vér van benne, vagy több mint egy napig tart</li>
+        <li>Nehéz légzés, köhögés, kék vagy sápadt íny</li>
+        <li>Összeesés, remegés, roham</li>
+        <li>Gyanítod, hogy mérgező ételt, növényt vagy gyógyszert evett</li>
+        <li>Két napnál tovább nem eszik, vagy nem iszik</li>
+        <li>Felpuffadt, feszes has, eredménytelen hányási kísérletek (főleg nagytestű kutyáknál)</li>
+        <li><strong>Kandúr macskánál:</strong> sokszor megy az alomhoz, de nem tud vizelni. Ez életveszélyes, azonnal menj orvoshoz</li>
+        <li>Erős vérzés, baleset, harapás, sérülés</li>
+      </ul>
+    </article>
+
+    <p><a class="addBtn inline" href="#cal-new">📅 Oltás felvétele a naptárba</a></p>
+  </section>
+
+  <!-- ============ NAPTÁR ============ -->
+  <section id="view-cal" class="view" hidden>
+    <h1 class="vtitle">Naptár</h1>
     <div class="cal-layout">
       <div>
         <div class="cal-head">
@@ -58,6 +202,10 @@
           <span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span>
         </div>
         <div id="grid" class="grid days"></div>
+        <div id="dayDialogWrap" class="card" hidden>
+          <h3 id="dayTitle"></h3>
+          <ul id="dayList" class="upcoming"></ul>
+        </div>
       </div>
 
       <div>
@@ -120,16 +268,29 @@
         </div>
       </div>
     </div>
+  </section>
 
-    <div id="dayDialogWrap" class="dayinfo card" hidden>
-      <h3 id="dayTitle"></h3>
-      <ul id="dayList" class="upcoming"></ul>
+  <!-- ============ TIPPEK ============ -->
+  <section id="view-tips" class="view" hidden>
+    <h1 class="vtitle">Praktikus tippek</h1>
+    <div class="tips">
+      <article class="tip"><h3>💧 Friss víz</h3><p>Mindig legyen elérhető tiszta víz. Naponta cseréld, és mosd el a tálat. Macskáknak több helyen is tehetsz ki vizet.</p></article>
+      <article class="tip"><h3>🦷 Fogápolás</h3><p>A fogkő gyulladást okoz. Rendszeres fogmosás vagy fogtisztító jutalomfalat segít, és az éves kontrollon nézesd meg a fogait.</p></article>
+      <article class="tip"><h3>🎾 Mozgás és játék</h3><p>A kutyának naponta többször kell séta, a macskának játék (horgászbot, kaparófa). Életkorhoz és fajtához igazítsd.</p></article>
+      <article class="tip"><h3>🕷️ Kullancsellenőrzés</h3><p>Séta után nézd át a kutya bundáját, különösen a fül, nyak és hasalja környékét. A kullancsot csipesszel, tövéből távolítsd el.</p></article>
+      <article class="tip"><h3>🌡️ Hőség</h3><p>Soha ne hagyd az állatot a zárt, napon álló autóban, mert percek alatt életveszélyessé válhat. Nyáron a séta legyen reggel vagy este.</p></article>
+      <article class="tip"><h3>💊 Gyógyszerek</h3><p>Emberi gyógyszert (pl. paracetamol, ibuprofen) ne adj az állatnak. Tartsd elzárva a gyógyszereket és a tisztítószereket.</p></article>
+      <article class="tip"><h3>🌷 Növények</h3><p>A liliom macskáknak nagyon mérgező. Vásárlás előtt nézd meg a szobanövényeket és a csokrokat.</p></article>
+      <article class="tip"><h3>⚖️ Testsúly</h3><p>Rendszeresen ellenőrizd a súlyát. Az elhízás megrövidíti az életet. A jutalomfalatot számítsd bele az adagba.</p></article>
+      <article class="tip"><h3>🧹 Alom és higiénia</h3><p>A macskaalmot naponta szedd ki, és mindig legyen több alom is, mint ahány macska van. Rendszeresen kefélj, főleg hosszú szőrű állatnál.</p></article>
+      <article class="tip"><h3>🪪 Chip és azonosító</h3><p>Tartsd naprakészen a chip adatbázisban a telefonszámodat. Sétára vigyél azonosítót, hogy elveszés esetén gyorsan visszakerülhessen.</p></article>
     </div>
   </section>
+
 </main>
 
-<footer class="foot wrap">
-  <p>Az információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Minden állat más, kétség esetén kérdezd meg az állatorvosodat.</p>
+<footer class="foot">
+  <p>Az oldalon található információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Kétség esetén kérdezd meg az állatorvosodat.</p>
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

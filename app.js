@@ -22,16 +22,6 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 2800);
   }
 
-  /* ---------- fülek ---------- */
-  function showTab(name) {
-    $$(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
-    $("#panel-food").hidden = name !== "food";
-    $("#panel-cal").hidden = name !== "cal";
-    try { history.replaceState(null, "", "#" + name); } catch (e) {}
-  }
-  $$(".tabs button").forEach(function (b) { b.addEventListener("click", function () { showTab(b.dataset.tab); }); });
-  showTab(location.hash === "#cal" ? "cal" : "food");
-
   /* =====================================================
      MIT EHET?
      ===================================================== */
@@ -53,13 +43,12 @@
       if (foodState.status !== "all" && f[a].s !== foodState.status) return false;
       return !q || f.key.indexOf(q) !== -1;
     });
-    // veszélyesek előre, ha nincs keresés
     items.sort(function (x, y) {
       return STATUS_ORDER[x[a].s] - STATUS_ORDER[y[a].s] || x.name.localeCompare(y.name, "hu");
     });
     $("#count").textContent = items.length + " találat";
     if (!items.length) {
-      list.appendChild(el("li", "empty", "Nincs találat. Ha biztos nem vagy benne, inkább ne add, és kérdezd meg az állatorvosodat."));
+      list.appendChild(el("li", "empty", "Nincs találat. Ha nem vagy biztos benne, inkább ne add, és kérdezd meg az állatorvosodat."));
       return;
     }
     items.forEach(function (f) {
@@ -74,13 +63,14 @@
       list.appendChild(li);
     });
   }
+  function setAnimal(a) {
+    foodState.animal = a;
+    $$("#animalSeg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.animal === a)); });
+    renderFoods();
+  }
   $("#q").addEventListener("input", function (e) { foodState.q = e.target.value; renderFoods(); });
   $$("#animalSeg button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      foodState.animal = b.dataset.animal;
-      $$("#animalSeg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      renderFoods();
-    });
+    b.addEventListener("click", function () { setAnimal(b.dataset.animal); });
   });
   $$("#statusChips button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -89,10 +79,13 @@
       renderFoods();
     });
   });
-  renderFoods();
+  $("#searchBtn").addEventListener("click", function () {
+    location.hash = "#food";
+    setTimeout(function () { $("#q").focus(); }, 50);
+  });
 
   /* =====================================================
-     NAPTÁR
+     NAPTÁR – adatok
      ===================================================== */
   var KEY = "gazdiSegedEvents.v1";
   var TYPES = [
@@ -109,7 +102,8 @@
   var MONTHS = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
 
   var events = load();
-  var view = new Date(); view.setDate(1);
+  var view = firstOfMonth(new Date());
+  var miniView = firstOfMonth(new Date());
   var selected = null;     // "YYYY-MM-DD"
   var editingId = null;
 
@@ -125,10 +119,10 @@
     catch (e) { toast("Nem sikerült menteni a böngészőbe. Használd a fájlba mentést!"); }
   }
 
-  /* --- dátumok (helyi idő, nincs UTC-eltolódás) --- */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function firstOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
   function addMonths(base, n) {
     var y = base.getFullYear(), m = base.getMonth() + n;
     var last = new Date(y, m + 1, 0).getDate();
@@ -137,7 +131,6 @@
   function fmt(d) { return d.getFullYear() + ". " + MONTHS[d.getMonth()] + " " + d.getDate() + "."; }
   function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
 
-  // az esemény előfordulásai a [from, to] tartományban
   function occurrences(ev, from, to) {
     var start = parse(ev.date), out = [];
     var step = REPEAT_MONTHS[ev.repeat];
@@ -158,8 +151,24 @@
     }
     return null;
   }
+  // { "YYYY-MM-DD": [esemény, ...] } egy adott hónapra
+  function monthMap(y, m) {
+    var first = new Date(y, m, 1), last = new Date(y, m + 1, 0), map = {};
+    events.forEach(function (ev) {
+      occurrences(ev, first, last).forEach(function (d) { var k = ymd(d); (map[k] = map[k] || []).push(ev); });
+    });
+    return map;
+  }
+  function upcomingRows() {
+    var t = today(), rows = [];
+    events.forEach(function (ev) { var n = nextOccurrence(ev, t); if (n) rows.push({ ev: ev, d: n }); });
+    rows.sort(function (a, b) { return a.d - b.d; });
+    return rows;
+  }
 
-  /* --- űrlap --- */
+  /* =====================================================
+     NAPTÁR – űrlap
+     ===================================================== */
   var form = $("#evForm");
   TYPES.forEach(function (t) {
     var o = document.createElement("option"); o.value = t[0]; o.textContent = t[0];
@@ -203,7 +212,7 @@
     else events.push(ev);
     save();
     toast(editingId ? "Módosítva ✔" : "Elmentve ✔");
-    var d = parse(ev.date); view = new Date(d.getFullYear(), d.getMonth(), 1);
+    view = firstOfMonth(parse(ev.date));
     selected = ev.date;
     resetForm();
     refreshAll();
@@ -230,11 +239,9 @@
     save(); if (editingId === id) resetForm(); refreshAll();
   }
 
-  /* --- események listaelem --- */
   function eventItem(ev, date, showDate) {
     var li = el("li");
-    var title = (ev.species === "cat" ? "🐱 " : "🐶 ") + ev.pet + ": " + ev.type;
-    li.appendChild(el("div", "t", title));
+    li.appendChild(el("div", "t", (ev.species === "cat" ? "🐱 " : "🐶 ") + ev.pet + ": " + ev.type));
     var meta = [];
     if (showDate && date) meta.push(fmt(date) + (ev.time ? " " + ev.time : ""));
     else if (ev.time) meta.push(ev.time);
@@ -243,8 +250,7 @@
     if (showDate && date) {
       var diff = Math.round((date - today()) / 86400000);
       var tag = diff === 0 ? "ma" : diff === 1 ? "holnap" : diff + " nap múlva";
-      var s = el("span", diff <= 7 ? "soon" : null, " (" + tag + ")");
-      m.appendChild(s);
+      m.appendChild(el("span", diff <= 7 ? "soon" : null, " (" + tag + ")"));
     }
     li.appendChild(m);
     if (ev.note) li.appendChild(el("div", "meta", ev.note));
@@ -255,21 +261,15 @@
     return li;
   }
 
-  /* --- hónap rács --- */
+  /* --- nagy hónaprács --- */
   function renderGrid() {
     var y = view.getFullYear(), m = view.getMonth();
     $("#monthLabel").textContent = y + ". " + MONTHS[m];
     var grid = $("#grid"); grid.textContent = "";
-    var first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
-    var offset = (first.getDay() + 6) % 7;
+    var last = new Date(y, m + 1, 0);
+    var offset = (new Date(y, m, 1).getDay() + 6) % 7;
     for (var i = 0; i < offset; i++) grid.appendChild(el("div", "day blank"));
-    var map = {};
-    events.forEach(function (ev) {
-      occurrences(ev, first, last).forEach(function (d) {
-        var k = ymd(d); (map[k] = map[k] || []).push(ev);
-      });
-    });
-    var tkey = ymd(today());
+    var map = monthMap(y, m), tkey = ymd(today());
     for (var day = 1; day <= last.getDate(); day++) {
       var d = new Date(y, m, day), k = ymd(d), list = map[k] || [];
       var b = el("button", "day" + (k === tkey ? " today" : "") + (k === selected ? " sel" : "") + (list.length ? " has" : ""));
@@ -290,30 +290,60 @@
   function renderDay() {
     var wrap = $("#dayDialogWrap");
     if (!selected) { wrap.hidden = true; return; }
-    var d = parse(selected);
-    var items = [];
+    var d = parse(selected), items = [];
     events.forEach(function (ev) { if (occurrences(ev, d, d).length) items.push(ev); });
     $("#dayTitle").textContent = fmt(d);
     var ul = $("#dayList"); ul.textContent = "";
-    if (!items.length) ul.appendChild(el("li", "meta", "Erre a napra nincs esemény. A fenti űrlapon felvehetsz egyet."));
+    if (!items.length) ul.appendChild(el("li", "meta", "Erre a napra nincs esemény. Az űrlapon felvehetsz egyet."));
     items.forEach(function (ev) { ul.appendChild(eventItem(ev, d, false)); });
     wrap.hidden = false;
   }
   function renderUpcoming() {
     var ul = $("#upcoming"); ul.textContent = "";
-    var t = today(), rows = [];
-    events.forEach(function (ev) { var n = nextOccurrence(ev, t); if (n) rows.push({ ev: ev, d: n }); });
-    rows.sort(function (a, b) { return a.d - b.d; });
+    var rows = upcomingRows();
     if (!rows.length) { ul.appendChild(el("li", "meta", "Még nincs esemény. Vedd fel az első oltást vagy féregtelenítést!")); return; }
     rows.slice(0, 8).forEach(function (r) { ul.appendChild(eventItem(r.ev, r.d, true)); });
   }
-  function refreshAll() { refreshPetNames(); renderGrid(); renderDay(); renderUpcoming(); }
+
+  /* --- kis naptár a kezdőlapon --- */
+  function renderMini() {
+    var y = miniView.getFullYear(), m = miniView.getMonth();
+    $("#miniLabel").textContent = y + ". " + MONTHS[m];
+    var grid = $("#miniGrid"); grid.textContent = "";
+    var last = new Date(y, m + 1, 0);
+    var offset = (new Date(y, m, 1).getDay() + 6) % 7;
+    for (var i = 0; i < offset; i++) grid.appendChild(el("span"));
+    var map = monthMap(y, m), tkey = ymd(today());
+    for (var day = 1; day <= last.getDate(); day++) {
+      var k = ymd(new Date(y, m, day));
+      var b = el("button", (k === tkey ? "today " : "") + (map[k] ? "has" : ""), String(day));
+      b.type = "button";
+      b.setAttribute("aria-label", fmt(new Date(y, m, day)) + (map[k] ? ", van esemény" : ""));
+      (function (key) { b.addEventListener("click", function () { selected = key; view = firstOfMonth(parse(key)); location.hash = "#cal"; }); })(k);
+      grid.appendChild(b);
+    }
+    var ul = $("#miniUpcoming"); ul.textContent = "";
+    var rows = upcomingRows().slice(0, 3);
+    if (!rows.length) ul.appendChild(el("li", null, "Még nincs emlékeztető. Add hozzá az első oltást!"));
+    rows.forEach(function (r) {
+      var li = el("li");
+      li.appendChild(el("span", "paw", r.ev.species === "cat" ? "🐱" : "🐶"));
+      var t = el("div", "rt");
+      t.appendChild(el("b", null, r.ev.type + " – " + r.ev.pet));
+      t.appendChild(el("span", null, fmt(r.d)));
+      li.appendChild(t);
+      li.appendChild(el("span", "bell", "🔔"));
+      ul.appendChild(li);
+    });
+  }
+  $("#miniPrev").addEventListener("click", function () { miniView = new Date(miniView.getFullYear(), miniView.getMonth() - 1, 1); renderMini(); });
+  $("#miniNext").addEventListener("click", function () { miniView = new Date(miniView.getFullYear(), miniView.getMonth() + 1, 1); renderMini(); });
+
+  function refreshAll() { refreshPetNames(); renderGrid(); renderDay(); renderUpcoming(); renderMini(); }
 
   $("#prev").addEventListener("click", function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderGrid(); });
   $("#next").addEventListener("click", function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderGrid(); });
-  $("#today").addEventListener("click", function () {
-    var t = today(); view = new Date(t.getFullYear(), t.getMonth(), 1); selectDay(ymd(t));
-  });
+  $("#today").addEventListener("click", function () { var t = today(); view = firstOfMonth(t); selectDay(ymd(t)); });
 
   /* --- export / import --- */
   function download(name, mime, text) {
@@ -325,7 +355,7 @@
   }
   $("#exportJson").addEventListener("click", function () {
     if (!events.length) return toast("Nincs mit menteni.");
-    download("gazdi-segéd-mentés.json", "application/json", JSON.stringify(events, null, 2));
+    download("gondozo-mentes.json", "application/json", JSON.stringify(events, null, 2));
   });
   $("#importJsonBtn").addEventListener("click", function () { $("#importJson").click(); });
   $("#importJson").addEventListener("change", function (e) {
@@ -355,7 +385,6 @@
     r.readAsText(f);
   });
 
-  // .ics (iCalendar) export, a telefon naptára is ebből veszi fel
   function icsEsc(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
   function fold(line) {
     var out = [], s = line;
@@ -369,15 +398,14 @@
   }
   $("#exportIcs").addEventListener("click", function () {
     if (!events.length) return toast("Előbb vegyél fel egy eseményt.");
-    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gazdi Segéd//HU", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Gazdi Segéd"];
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kutya es Macska Gondozo//HU", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Kutya & Macska Gondozó"];
     events.forEach(function (ev) {
       var d = ev.date.replace(/-/g, "");
       var summary = (ev.species === "cat" ? "🐱 " : "🐶 ") + ev.pet + ": " + ev.type;
-      L.push("BEGIN:VEVENT", "UID:" + ev.id + "@gazdiseged.local", "DTSTAMP:" + stamp());
+      L.push("BEGIN:VEVENT", "UID:" + ev.id + "@gondozo.local", "DTSTAMP:" + stamp());
       if (ev.time) {
-        var t = ev.time.replace(":", "") + "00";
         var end = new Date(parse(ev.date)); end.setHours(+ev.time.slice(0, 2) + 1, +ev.time.slice(3, 5));
-        L.push("DTSTART:" + d + "T" + t);
+        L.push("DTSTART:" + d + "T" + ev.time.replace(":", "") + "00");
         L.push("DTEND:" + end.getFullYear() + pad(end.getMonth() + 1) + pad(end.getDate()) + "T" + pad(end.getHours()) + pad(end.getMinutes()) + "00");
       } else {
         var nx = new Date(parse(ev.date)); nx.setDate(nx.getDate() + 1);
@@ -390,10 +418,35 @@
       L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(summary), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT");
     });
     L.push("END:VCALENDAR");
-    download("gazdi-segéd-naptár.ics", "text/calendar", L.map(fold).join("\r\n") + "\r\n");
+    download("gondozo-naptar.ics", "text/calendar", L.map(fold).join("\r\n") + "\r\n");
     toast("Nyisd meg a letöltött fájlt, és add hozzá a naptáradhoz.");
   });
 
+  /* =====================================================
+     OLDALVÁLTÁS (hash alapú)
+     ===================================================== */
+  var VIEWS = ["home", "food", "health", "cal", "tips"];
+  function route() {
+    var h = (location.hash || "#home").slice(1);
+    var focusForm = false;
+    if (h === "food-dog" || h === "food-cat") { setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
+    if (h === "cal-new") { h = "cal"; focusForm = true; }
+    if (VIEWS.indexOf(h) === -1) h = "home";
+    VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== h; });
+    $$("#nav a").forEach(function (a) {
+      if (a.dataset.view === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (h === "cal") { renderGrid(); renderDay(); }
+    if (h === "home") renderMini();
+    if (focusForm) { form.pet.focus({ preventScroll: true }); form.scrollIntoView({ block: "center" }); }
+    else window.scrollTo(0, 0);
+    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "Kutya & Macska Gondozó";
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- indulás ---------- */
+  renderFoods();
   resetForm();
   refreshAll();
+  route();
 })();
