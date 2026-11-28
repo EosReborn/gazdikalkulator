@@ -4,7 +4,7 @@
 window.FOODS = [
   // --- Veszélyes ---
   ["Csokoládé", "🍫", "Édesség", "tilos", "Teobromint tartalmaz: remegést, szívritmuszavart, rohamot okozhat. Minél sötétebb, annál veszélyesebb.", "tilos", "Teobromint tartalmaz, mérgező. Már kis mennyiség is veszélyes lehet."],
-  ["Szőlő és mazsola", "🍇", "Gyümölcs", "tilos", "Akut veszélyes veseelégtelenséget okozhat, már kis mennyiségtől is.", "tilos", "Kerülendő: veseelégtelenséget okozhat."],
+  ["Szőlő és mazsola", "🍇", "Gyümölcs", "tilos", "Akut veseelégtelenséget okozhat, már kis mennyiségtől is.", "tilos", "Kerülendő: veseelégtelenséget okozhat."],
   ["Vöröshagyma", "🧅", "Zöldség", "tilos", "Károsítja a vörösvértesteket (vérszegénység). Főzve és szárítva is veszélyes.", "tilos", "Vérszegénységet okoz. A macskák még érzékenyebbek rá."],
   ["Fokhagyma", "🧄", "Zöldség", "tilos", "Vérszegénységet okozhat, ezért ne kapjon belőle.", "tilos", "Vérszegénységet okoz, kerülendő."],
   ["Xilit (nyírfacukor)", "🍬", "Édesség", "tilos", "Cukormentes rágógumikban, süteményekben, egyes mogyoróvajakban. Életveszélyes vércukor-esést és májkárosodást okoz.", "tilos", "Kerülendő, mérgező lehet. Cukormentes termékeknél mindig olvasd el az összetevőket."],
@@ -13,7 +13,7 @@ window.FOODS = [
   ["Nyers kelesztett tészta", "🥖", "Pékáru", "tilos", "A gyomorban tovább kel, felfúvódást okoz, az erjedés alkoholt termel.", "tilos", "A gyomorban tovább kel, és alkohol keletkezik benne."],
   ["Főtt csont (csirke, sertés)", "🍖", "Hús", "tilos", "Megfőve szilánkosra törik: szájsérülés, bélátfúródás, elzáródás.", "tilos", "Szilánkosra törik, sérülést okozhat."],
   ["Szerecsendió", "🌰", "Fűszer", "tilos", "Miristicint tartalmaz: hányás, remegés, rohamok.", "tilos", "Miristicint tartalmaz, mérgező."],
-  ["Vadgomba", "🍄", "Zöldség", "tilos", "Sok faj halálosan mérgező. Sétán se hagyd, hogy egyen belőle.", "tilos", "Sok faj halálosan mérgező."],
+  ["Vadgomba", "🍄", "Zöldség", "tilos", "Sok faj halálosan mérgező. Sétán sem hagyd, hogy egyen belőle.", "tilos", "Sok faj halálosan mérgező."],
   ["Rebarbara (levél)", "🌿", "Zöldség", "tilos", "Oxálsavat tartalmaz, vese- és idegrendszeri károsodást okozhat.", "tilos", "Oxálsavat tartalmaz, mérgező."],
   ["Kukoricacsutka", "🌽", "Zöldség", "tilos", "Nem emésztődik, a bélrendszert elzárhatja. Gyakori műtéti ok!", "tilos", "Nem emésztődik, bélelzáródást okozhat."],
   ["Emberi fájdalomcsillapítók (ibuprofen, paracetamol)", "💊", "Egyéb", "tilos", "Gyomorvérzést, vese- és májkárosodást okoznak. Soha ne adj emberi gyógyszert állatorvosi utasítás nélkül.", "tilos", "A paracetamol különösen veszélyes macskáknak, már egy tabletta halálos lehet."],
@@ -63,7 +63,7 @@ window.FOODS = [
   ["Főtt hal (pl. lazac)", "🐟", "Hús", "ok", "Szálka nélkül, sózatlanul jó, omega-3 forrás.", "ok", "Szálka nélkül, sózatlanul jó."],
   ["Főtt tojás", "🥚", "Tojás", "ok", "Remek fehérjeforrás.", "ok", "Remek fehérjeforrás."],
   ["Túró", "🧀", "Tejtermék", "ok", "Natúr, zsírszegény túró kis mennyiségben jó.", "ok", "Natúr túró kis mennyiségben jó."],
-  ["Alma (mag nélkül)", "🍎", "Gyümölcs", "ok", "A mag ciánt tartalmaz, ezt vedd ki. A gyümölcs jó C-vitamin forrás.", "kis", "Kis darab mehet, magok nélkül."],
+  ["Alma (mag nélkül)", "🍎", "Gyümölcs", "ok", "A mag ciánt tartalmaz, ezt vedd ki. A gyümölcs rostban gazdag.", "kis", "Kis darab mehet, magok nélkül."],
   ["Körte", "🍐", "Gyümölcs", "ok", "Mag nélkül, kis darabokban jó.", "kis", "Magok nélkül, kis darab."],
   ["Banán", "🍌", "Gyümölcs", "ok", "Kis mennyiségben jó kálium forrás, de cukros, ne többet pár szeletnél.", "kis", "Kis darab jutalomként, a cukortartalma miatt ritkán."],
   ["Áfonya", "🫐", "Gyümölcs", "ok", "Antioxidánsban gazdag, kiváló jutalomfalat.", "ok", "Kis mennyiségben jó."],
