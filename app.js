@@ -1022,6 +1022,53 @@
   renderContacts();
 
   /* =====================================================
+     TÁJÉKOZTATÁS, ADATOK TÖRLÉSE, ÜZEMELTETŐ ADATAI
+     ===================================================== */
+  var NKEY = "gazdikuckoNoticeSeen";
+  var ALL_KEYS = [KEY, PKEY, WKEY, "gondozoContacts.v1", NKEY];
+  var notice = $("#notice");
+  function noticeSeen() { try { return localStorage.getItem(NKEY) === "1"; } catch (e) { return false; } }
+  if (!noticeSeen()) notice.hidden = false;
+  $("#noticeOk").addEventListener("click", function () {
+    notice.hidden = true;
+    try { localStorage.setItem(NKEY, "1"); } catch (e) {}
+  });
+  function wipeData() {
+    if (!confirm("Biztosan törlöd az oldal által a böngésződben tárolt összes adatot (állatok, események, testsúlyok, telefonszámok)? Ezt nem lehet visszavonni. Törlés előtt érdemes a Naptár oldalon „Mentés fájlba” biztonsági mentést készíteni.")) return;
+    ALL_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    events = []; pets = []; weights = []; petFilter = null; selected = null;
+    toast("Az összes tárolt adat törölve.");
+    location.hash = "#home";
+    setTimeout(function () { location.reload(); }, 600);
+  }
+  $("#wipeBtn").addEventListener("click", wipeData);
+  $("#wipeBtn2").addEventListener("click", wipeData);
+
+  (function renderOperator() {
+    var site = window.SITE || {};
+    var parts = [];
+    if (site.operator) parts.push("Üzemeltető: " + site.operator);
+    if (site.address) parts.push(site.address);
+    var foot = $("#footOperator");
+    var line = $("#contactLine");
+    if (site.operator || site.email || site.address) {
+      line.textContent = "";
+      line.appendChild(document.createTextNode(site.operator ? "Az oldal üzemeltetője: " + site.operator + (site.address ? ", " + String(site.address).replace(/[.\s]+$/, "") : "") + ". " : "Az oldal üzemeltetője: "));
+      if (site.email) {
+        line.appendChild(document.createTextNode("Kapcsolat: "));
+        var a = el("a", null, site.email);
+        a.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, "");
+        line.appendChild(a);
+      }
+      if (parts.length || site.email) {
+        foot.textContent = parts.join(" · ") + (site.email ? (parts.length ? " · " : "") : "");
+        if (site.email) { var fa = el("a", null, site.email); fa.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, ""); foot.appendChild(fa); }
+        foot.hidden = false;
+      }
+    }
+  })();
+
+  /* =====================================================
      MOBIL MENÜ: "Több" lap
      ===================================================== */
   function closeSheet() { $("#moreSheet").hidden = true; $("#moreBtn").setAttribute("aria-expanded", "false"); }
@@ -1038,11 +1085,12 @@
   /* =====================================================
      OLDALVÁLTÁS (hash alapú)
      ===================================================== */
-  var VIEWS = ["home", "food", "plants", "health", "cal", "tips", "poison", "tools"];
+  var VIEWS = ["home", "food", "plants", "health", "cal", "tips", "poison", "tools", "legal"];
   function route() {
     var h = (location.hash || "#home").slice(1);
     var focusForm = false, scrollPlan = false, scrollTool = null;
     if (h === "plan") { h = "health"; scrollPlan = true; }
+    if (h === "privacy" || h === "terms") { scrollTool = "#sec-" + h; h = "legal"; }
     if (h === "feed" || h === "weight") { scrollTool = h === "feed" ? "#feedPanel" : "#weightPanel"; h = "tools"; }
     if (h === "food-dog" || h === "food-cat") { foodBrowser.setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }
@@ -1060,7 +1108,7 @@
     else if (scrollPlan) $("#planPanel").scrollIntoView({ block: "start" });
     else if (scrollTool) $(scrollTool).scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
-    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "GazdiKuckó";
+    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", legal: "Jogi tudnivalók – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "GazdiKuckó";
   }
   window.addEventListener("hashchange", route);
 

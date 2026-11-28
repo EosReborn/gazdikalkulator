@@ -622,10 +622,88 @@
       <p><a href="#food">Mit ehet?</a> · <a href="#plants">Mérgező növények</a></p>
     </article>
   </section>
+  <!-- ============ JOGI TUDNIVALÓK ============ -->
+  <section id="view-legal" class="view" hidden>
+    <h1 class="vtitle">Jogi tudnivalók</h1>
+    <p class="muted small legal-toc"><a href="#privacy">Adatkezelés és sütik</a> · <a href="#terms">Felhasználási feltételek és felelősségkizárás</a></p>
+
+    <article class="panel legal" id="sec-privacy">
+      <h2>Adatkezelés és sütik</h2>
+      <p class="lead">Röviden: <strong>nincs regisztráció, nincs szerver, nincs követés.</strong> Amit az oldalon megadsz (állatok, események, testsúly), az csak a saját böngésződben tárolódik, és soha nem kerül hozzánk.</p>
+
+      <h3>Sütik</h3>
+      <p>Az oldal <strong>nem használ sütiket (cookie-kat)</strong>, nem használ webanalitikát, hirdetést, közösségimédia-beépülőt vagy más nyomkövetést. Ezért nincs mit elfogadni vagy elutasítani, és nem kérünk hozzájárulást sem.</p>
+
+      <h3>Mit tárol az oldal a böngésződben?</h3>
+      <p>A funkciók (naptár, állatprofilok, testsúlykövetés) működéséhez a böngésző helyi tárolóját (localStorage) használjuk. Ez az általad kért szolgáltatás működéséhez szükséges, és kizárólag a te eszközödön van.</p>
+      <div class="tblwrap">
+        <table class="tbl legaltbl">
+          <thead><tr><th>Adat</th><th>Mire kell?</th><th>Hol és meddig?</th></tr></thead>
+          <tbody>
+            <tr><td>Állatprofilok (név, faj, fajta, születési dátum)</td><td>Profilok, oltási terv, etetési kalkulátor előtöltése</td><td>A böngésző helyi tárolója, amíg te nem törlöd</td></tr>
+            <tr><td>Naptáresemények (oltás, féregtelenítés, megjegyzés)</td><td>Naptár, közelgő emlékeztetők</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
+            <tr><td>Testsúly-mérések</td><td>Testsúlykövetés, diagram</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
+            <tr><td>Telefonszámok (állatorvos, ügyelet)</td><td>Egy kattintásos hívás mérgezés gyanúja esetén</td><td>Helyi tároló, amíg te nem törlöd</td></tr>
+            <tr><td>Hogy elolvastad a tájékoztató sávot</td><td>Hogy ne jelenjen meg újra és újra</td><td>Helyi tároló</td></tr>
+            <tr><td>Az oldal fájljai</td><td>Offline működés (telepíthető alkalmazás)</td><td>A böngésző gyorsítótára, frissítéskor cserélődik</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Ezek az adatok nem jutnak el hozzánk vagy bárki máshoz: az oldalnak nincs saját szervere vagy adatbázisa, amely fogadná őket. Ha törlöd a böngészőadatokat, vagy másik eszközre váltasz, az adatok elvesznek, ezért érdemes a Naptár oldalon a „Mentés fájlba” gombbal biztonsági mentést készíteni.</p>
+
+      <h3>Harmadik felek</h3>
+      <ul class="plain">
+        <li><strong>Tárhely:</strong> az oldalt a Vercel Inc. szolgáltatja. A kiszolgálás során a tárhelyszolgáltató technikai adatokat (pl. IP-cím, böngésző típusa, időpont) naplózhat; ez az oldal megjelenítéséhez szükséges, a naptár- és profiladataidat viszont nem látja.</li>
+        <li><strong>Térkép:</strong> az „Állatorvosi ügyelet a közelben” gomb csak akkor vezet a Google Térképre, ha rákattintasz. Ekkor a Google saját szabályai érvényesek.</li>
+        <li><strong>Telefonhívás:</strong> a hívás gomb a készüléked hívóalkalmazását indítja, az oldal nem látja a hívást.</li>
+        <li><strong>Betűtípus és képek:</strong> az oldal saját szerverről tölti be őket, külső szolgáltatóhoz nem fordul.</li>
+      </ul>
+
+      <h3>Jogaid és az adataid kezelése</h3>
+      <ul class="plain">
+        <li><strong>Hozzáférés és hordozhatóság:</strong> a Naptár oldal „Mentés fájlba” gombjával bármikor letöltheted az összes adatodat.</li>
+        <li><strong>Helyesbítés:</strong> az állatok, események és mérések az oldalon szerkeszthetők.</li>
+        <li><strong>Törlés:</strong> az alábbi gombbal egy kattintással törölheted az oldal által a böngésződben tárolt összes adatot.</li>
+        <li><strong>Panasz:</strong> ha úgy érzed, megsértették a személyes adataidra vonatkozó jogaidat, a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (NAIH, <a href="https://naih.hu" target="_blank" rel="noopener">naih.hu</a>) fordulhatsz.</li>
+      </ul>
+      <p><button type="button" id="wipeBtn2" class="ghost">Tárolt adataim törlése</button></p>
+
+      <h3>Kapcsolat</h3>
+      <p id="contactLine">Adatkezelési kérdéseiddel fordulj az oldal üzemeltetőjéhez.</p>
+
+      <p class="muted small">Utolsó frissítés: 2026. november 28. Ha az oldal működése változik (például új szolgáltatást vezetünk be), ezt a tájékoztatót is frissítjük, és a változásról az oldalon jelezzük.</p>
+    </article>
+
+    <article class="panel legal" id="sec-terms">
+      <h2>Felhasználási feltételek és felelősségkizárás</h2>
+
+      <h3>Mire való az oldal?</h3>
+      <p>A GazdiKuckó ingyenes, regisztráció nélküli, <strong>tájékoztató jellegű</strong> oldal kutya- és macskatulajdonosoknak. Az itt található információk (ételek, növények, oltási és féregtelenítési terv, etetési adag, tippek) általános irányelvek, <strong>nem helyettesítik az állatorvosi vizsgálatot, diagnózist vagy kezelést</strong>.</p>
+
+      <h3>Sürgős esetben</h3>
+      <p>Mérgezés gyanúja, baleset vagy rosszullét esetén <strong>azonnal hívd az állatorvosodat vagy az állatorvosi ügyeletet</strong>, ne az oldalra támaszkodj.</p>
+
+      <h3>Pontosság</h3>
+      <p>Törekszünk a pontos és naprakész tartalomra, de nem garantáljuk, hogy minden adat hibátlan, teljes vagy az adott állatra érvényes. Minden állat más: a fajta, a kor, az egészségi állapot és az alkalmazott gyógyszerek mind befolyásolják, mi helyes. Az oltási és féregtelenítési tervet, valamint az etetési adagot mindig egyeztesd az állatorvosoddal. A számított értékek kiindulási pontok, nem előírások.</p>
+
+      <h3>Felelősség</h3>
+      <p>Az oldal használata a saját felelősségedre történik. A jogszabályok által megengedett legnagyobb mértékben nem vállalunk felelősséget az oldal tartalmának felhasználásából eredő károkért. A jogszabály által ki nem zárható felelősséget nem korlátozzuk.</p>
+
+      <h3>Külső hivatkozások</h3>
+      <p>Az oldal néhány külső oldalra (például térkép) hivatkozhat. Ezek tartalmáért és adatkezeléséért a mindenkori üzemeltetőjük felel.</p>
+
+      <h3>Szerzői jog</h3>
+      <p>Az oldal tartalma, arculata és képei szerzői jogi védelem alatt állhatnak. Az oldal tartalmának másolásához, újraközléséhez az üzemeltető engedélye szükséges.</p>
+
+      <p class="muted small">Utolsó frissítés: 2026. november 28.</p>
+    </article>
+  </section>
 </main>
 
 <footer class="foot">
   <p>Az oldalon található információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Kétség esetén kérdezd meg az állatorvosodat.</p>
+  <p class="footlinks"><a href="#privacy">Adatkezelés és sütik</a><a href="#terms">Felhasználási feltételek</a><button type="button" id="wipeBtn" class="linkbtn">Tárolt adataim törlése</button></p>
+  <p class="small" id="footOperator" hidden></p>
   <button id="installBtn" class="primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-phone2"/></svg>Telepítés a telefonra</button>
   <p id="iosHint" class="small" hidden>iPhone-on: koppints a Megosztás gombra, majd „Főképernyőhöz adás”.</p>
 </footer>
@@ -647,10 +725,16 @@
   </div>
 </div>
 
+<div id="notice" class="notice-bar" role="region" aria-label="Tájékoztatás az adattárolásról" hidden>
+  <p>Az oldal <strong>nem használ sütiket és követést</strong>. A naptár, az állatprofilok és a többi adatod csak a böngésződben tárolódik, nem kerül hozzánk. <a href="#privacy">Részletek</a></p>
+  <button type="button" id="noticeOk" class="primary">Rendben</button>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="data/foods.js"></script>
 <script src="data/plants.js"></script>
+<script src="data/site.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
