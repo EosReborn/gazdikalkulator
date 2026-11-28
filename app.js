@@ -41,7 +41,7 @@
       return { name: r[0], emoji: r[1], group: r[2],
         dog: { s: r[3], n: r[4] }, cat: { s: r[5], n: r[6] }, key: norm(r[0] + " " + r[2]) };
     });
-    var st = { animal: "dog", status: "all", q: "", group: "" };
+    var st = { animal: "dog", status: "all", q: "", group: "", all: false };
     var groups = [];
     rows.forEach(function (r) { if (groups.indexOf(r.group) === -1) groups.push(r.group); });
     groups.sort(function (a, b) { return a.localeCompare(b, "hu"); });
@@ -52,28 +52,40 @@
     function render() {
       var list = $(sel.list); list.textContent = "";
       var q = norm(st.q.trim()), a = st.animal;
-      var items = rows.filter(function (f) {
-        if (st.status !== "all" && f[a].s !== st.status) return false;
-        if (st.group && f.group !== st.group) return false;
-        return !q || f.key.indexOf(q) !== -1;
-      });
-      items.sort(function (x, y) {
-        return STATUS_ORDER[x[a].s] - STATUS_ORDER[y[a].s] || x.name.localeCompare(y.name, "hu");
-      });
-      $(sel.count).textContent = items.length + " találat";
+      var filtered = st.status !== "all" || !!st.group || !!q;
+      var popularMode = !filtered && !st.all && !!cfg.popular;
+      var items;
+      if (popularMode) {
+        items = cfg.popular.map(function (n) { return rows.filter(function (r) { return r.name === n; })[0]; }).filter(Boolean);
+      } else {
+        items = rows.filter(function (f) {
+          if (st.status !== "all" && f[a].s !== st.status) return false;
+          if (st.group && f.group !== st.group) return false;
+          return !q || f.key.indexOf(q) !== -1;
+        });
+        items.sort(function (x, y) {
+          return STATUS_ORDER[x[a].s] - STATUS_ORDER[y[a].s] || x.name.localeCompare(y.name, "hu");
+        });
+      }
+      $(sel.count).textContent = popularMode ? "Gyakori kérdések" : items.length + " találat";
+      var more = $(sel.more);
+      more.hidden = filtered || !cfg.popular;
+      more.textContent = popularMode ? "Mind a " + rows.length + " megjelenítése" : "Vissza a gyakori kérdésekhez";
       if (!items.length) { list.appendChild(el("li", "empty", cfg.empty)); return; }
       items.forEach(function (f) {
         var d = f[a];
-        var li = el("li", "food " + d.s);
-        var h = el("h3");
-        h.appendChild(el("span", "emoji", f.emoji));
-        h.appendChild(el("span", null, f.name));
-        li.appendChild(h);
+        var li = el("li", "frow " + d.s);
+        li.appendChild(el("span", "emoji", f.emoji));
+        var body = el("div", "fbody");
+        var head = el("div", "fhead");
+        head.appendChild(el("h3", null, f.name));
         var bd = el("span", "badge " + d.s);
         bd.appendChild(el("i", "sdot " + d.s));
         bd.appendChild(document.createTextNode(cfg.labels[d.s]));
-        li.appendChild(bd);
-        li.appendChild(el("p", null, d.n));
+        head.appendChild(bd);
+        body.appendChild(head);
+        body.appendChild(el("p", null, d.n));
+        li.appendChild(body);
         list.appendChild(li);
       });
     }
@@ -84,6 +96,7 @@
     }
     $(sel.q).addEventListener("input", function (e) { st.q = e.target.value; render(); });
     gsel.addEventListener("change", function () { st.group = gsel.value; render(); });
+    $(sel.more).addEventListener("click", function () { st.all = !st.all; render(); });
     $$(sel.seg + " button").forEach(function (b) { b.addEventListener("click", function () { setAnimal(b.dataset.animal); }); });
     $$(sel.chips + " button").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -98,13 +111,18 @@
 
   var foodBrowser = makeBrowser(window.FOODS, {
     labels: { ok: "Adható", kis: "Módjával", tilos: "Veszélyes" },
+    popular: ["Csokoládé", "Szőlő és mazsola", "Vöröshagyma", "Fokhagyma", "Xilit (nyírfacukor)", "Avokádó", "Főtt csont (csirke, sertés)",
+      "Sárgarépa", "Alma (mag nélkül)", "Főtt csirkehús", "Főtt tojás", "Tej", "Sajt", "Banán", "Natúr joghurt"],
     empty: "Nincs találat. Ha nem vagy biztos benne, inkább ne add, és kérdezd meg az állatorvosodat."
-  }, { q: "#q", seg: "#animalSeg", chips: "#statusChips", list: "#foodList", count: "#count", group: "#groupSel" });
+  }, { q: "#q", seg: "#animalSeg", chips: "#statusChips", list: "#foodList", count: "#count", group: "#groupSel", more: "#foodMore" });
 
   var plantBrowser = makeBrowser(window.PLANTS, {
     labels: { ok: "Nem mérgező", kis: "Enyhén mérgező", tilos: "Mérgező" },
+    popular: ["Liliom (Lilium, nap-liliom)", "Leander (oleander)", "Aloé vera", "Filodendron, monstera", "Aranyliána (Pothos)",
+      "Mikulásvirág (Poinsettia)", "Tulipán", "Nárcisz", "Azálea, rododendron", "Szágópálma (Cycas)", "Karácsonyfa (fenyő)",
+      "Rózsa", "Orchidea (Phalaenopsis)", "Zöldike (Chlorophytum)", "Macskafű, macskamenta"],
     empty: "Nincs találat. Ha nem vagy biztos a növényben, kezeld mérgezőnek, és kérdezd meg az állatorvosodat."
-  }, { q: "#pq", seg: "#pAnimalSeg", chips: "#pStatusChips", list: "#plantList", count: "#pCount", group: "#pGroupSel" });
+  }, { q: "#pq", seg: "#pAnimalSeg", chips: "#pStatusChips", list: "#plantList", count: "#pCount", group: "#pGroupSel", more: "#plantMore" });
 
   $("#searchBtn").addEventListener("click", function () {
     location.hash = "#food";
@@ -1004,6 +1022,53 @@
   renderContacts();
 
   /* =====================================================
+     TÁJÉKOZTATÁS, ADATOK TÖRLÉSE, ÜZEMELTETŐ ADATAI
+     ===================================================== */
+  var NKEY = "gazdikuckoNoticeSeen";
+  var ALL_KEYS = [KEY, PKEY, WKEY, "gondozoContacts.v1", NKEY];
+  var notice = $("#notice");
+  function noticeSeen() { try { return localStorage.getItem(NKEY) === "1"; } catch (e) { return false; } }
+  if (!noticeSeen()) notice.hidden = false;
+  $("#noticeOk").addEventListener("click", function () {
+    notice.hidden = true;
+    try { localStorage.setItem(NKEY, "1"); } catch (e) {}
+  });
+  function wipeData() {
+    if (!confirm("Biztosan törlöd az oldal által a böngésződben tárolt összes adatot (állatok, események, testsúlyok, telefonszámok)? Ezt nem lehet visszavonni. Törlés előtt érdemes a Naptár oldalon „Mentés fájlba” biztonsági mentést készíteni.")) return;
+    ALL_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    events = []; pets = []; weights = []; petFilter = null; selected = null;
+    toast("Az összes tárolt adat törölve.");
+    location.hash = "#home";
+    setTimeout(function () { location.reload(); }, 600);
+  }
+  $("#wipeBtn").addEventListener("click", wipeData);
+  $("#wipeBtn2").addEventListener("click", wipeData);
+
+  (function renderOperator() {
+    var site = window.SITE || {};
+    var parts = [];
+    if (site.operator) parts.push("Üzemeltető: " + site.operator);
+    if (site.address) parts.push(site.address);
+    var foot = $("#footOperator");
+    var line = $("#contactLine");
+    if (site.operator || site.email || site.address) {
+      line.textContent = "";
+      line.appendChild(document.createTextNode(site.operator ? "Az oldal üzemeltetője: " + site.operator + (site.address ? ", " + String(site.address).replace(/[.\s]+$/, "") : "") + ". " : "Az oldal üzemeltetője: "));
+      if (site.email) {
+        line.appendChild(document.createTextNode("Kapcsolat: "));
+        var a = el("a", null, site.email);
+        a.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, "");
+        line.appendChild(a);
+      }
+      if (parts.length || site.email) {
+        foot.textContent = parts.join(" · ") + (site.email ? (parts.length ? " · " : "") : "");
+        if (site.email) { var fa = el("a", null, site.email); fa.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, ""); foot.appendChild(fa); }
+        foot.hidden = false;
+      }
+    }
+  })();
+
+  /* =====================================================
      MOBIL MENÜ: "Több" lap
      ===================================================== */
   function closeSheet() { $("#moreSheet").hidden = true; $("#moreBtn").setAttribute("aria-expanded", "false"); }
@@ -1020,11 +1085,12 @@
   /* =====================================================
      OLDALVÁLTÁS (hash alapú)
      ===================================================== */
-  var VIEWS = ["home", "food", "plants", "health", "cal", "tips", "poison", "tools"];
+  var VIEWS = ["home", "food", "plants", "health", "cal", "tips", "poison", "tools", "legal"];
   function route() {
     var h = (location.hash || "#home").slice(1);
     var focusForm = false, scrollPlan = false, scrollTool = null;
     if (h === "plan") { h = "health"; scrollPlan = true; }
+    if (h === "privacy" || h === "terms") { scrollTool = "#sec-" + h; h = "legal"; }
     if (h === "feed" || h === "weight") { scrollTool = h === "feed" ? "#feedPanel" : "#weightPanel"; h = "tools"; }
     if (h === "food-dog" || h === "food-cat") { foodBrowser.setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }
@@ -1042,7 +1108,7 @@
     else if (scrollPlan) $("#planPanel").scrollIntoView({ block: "start" });
     else if (scrollTool) $(scrollTool).scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
-    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "GazdiKuckó";
+    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", legal: "Jogi tudnivalók – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "GazdiKuckó";
   }
   window.addEventListener("hashchange", route);
 

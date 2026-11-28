@@ -1,6 +1,6 @@
 // Egyszerű service worker: hálózat először, ha nincs net, a gyorsítótárból szolgál ki (offline működés).
-var CACHE = "gazdikucko-v4";
-var ASSETS = ["./", "index.html", "style.css", "app.js", "data/foods.js", "data/plants.js", "manifest.webmanifest",
+var CACHE = "gazdikucko-v5";
+var ASSETS = ["./", "index.html", "style.css", "app.js", "data/foods.js", "data/plants.js", "data/site.js", "manifest.webmanifest",
   "fonts/inter-latin-wght-normal.woff2", "fonts/inter-latin-ext-wght-normal.woff2",
   "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.png", "icons/logo-dark.png", "img/hero.jpg"];
 
