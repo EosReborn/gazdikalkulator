@@ -23,6 +23,43 @@
     use.setAttribute("href", "#i-" + name); svg.appendChild(use);
     return svg;
   }
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // a szövegben lévő számok 0-ról a végértékig "futnak" (csökkentett mozgásnál azonnal a végérték látszik)
+  function countUp(node, final) {
+    node.textContent = final;
+    if (REDUCED.matches) return;
+    var nums = final.match(/\d+/g);
+    if (!nums) return;
+    var parts = final.split(/\d+/), targets = nums.map(Number), t0 = null, dur = 850;
+    function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3), out = parts[0];
+      targets.forEach(function (n, i) { out += Math.round(n * e) + parts[i + 1]; });
+      node.textContent = out;
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    node.textContent = final.replace(/\d+/g, "0");
+    requestAnimationFrame(frame);
+  }
+  // a gomb rövid időre pipát mutat mentés után
+  function flashOk(btn, text) {
+    if (!btn || btn.dataset.busy) return;
+    btn.dataset.busy = "1";
+    var old = btn.innerHTML;
+    btn.disabled = true; btn.classList.add("ok-flash");
+    btn.textContent = ""; btn.appendChild(icon("check")); btn.appendChild(document.createTextNode(text || "Mentve"));
+    setTimeout(function () {
+      btn.innerHTML = old; btn.disabled = false; btn.classList.remove("ok-flash"); delete btn.dataset.busy;
+    }, 1100);
+  }
+  // törléskor a sor összecsukódik, utána hajtódik végre a törlés
+  function collapseRow(row, done) {
+    if (!row || REDUCED.matches) { done(); return; }
+    row.style.maxHeight = row.offsetHeight + "px";
+    void row.offsetHeight;
+    row.classList.add("removing");
+    setTimeout(done, 280);
+  }
   var toastTimer;
   function toast(msg) {
     var t = $("#toast");
@@ -306,6 +343,7 @@
   }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if ($("#saveBtn").disabled) return;
     var ev = {
       id: editingId || String(Date.now()) + Math.random().toString(36).slice(2, 6),
       pet: form.pet.value.trim().slice(0, 40),
@@ -324,7 +362,8 @@
     toast(editingId ? "Módosítva ✔" : "Elmentve ✔");
     view = firstOfMonth(parse(ev.date));
     selected = ev.date;
-    closeDrawer();
+    flashOk($("#saveBtn"));
+    setTimeout(closeDrawer, 480);
     refreshAll();
   });
   $("#cancelEdit").addEventListener("click", function () { closeDrawer(); });
@@ -339,13 +378,15 @@
     $("#saveBtn").textContent = "Módosítás";
     openDrawer();
   }
-  function remove(id) {
+  function remove(id, row) {
     var ev = events.filter(function (x) { return x.id === id; })[0];
     if (!ev) return;
     var msg = "Törlöd ezt: " + ev.type + " (" + ev.pet + ")?" + (ev.repeat !== "none" ? " Az összes ismétlődése is törlődik." : "");
     if (!confirm(msg)) return;
-    events = events.filter(function (x) { return x.id !== id; });
-    save(); if (editingId === id) resetForm(); refreshAll();
+    collapseRow(row, function () {
+      events = events.filter(function (x) { return x.id !== id; });
+      save(); if (editingId === id) resetForm(); refreshAll();
+    });
   }
 
   function eventItem(ev, date, showDate) {
@@ -369,7 +410,7 @@
     if (ev.note) li.appendChild(el("div", "meta", ev.note));
     var acts = el("div", "acts");
     var be = el("button", null, "Szerkeszt"); be.type = "button"; be.addEventListener("click", function () { startEdit(ev.id); });
-    var bd = el("button", null, "Töröl"); bd.type = "button"; bd.addEventListener("click", function () { remove(ev.id); });
+    var bd = el("button", null, "Töröl"); bd.type = "button"; bd.addEventListener("click", function (e) { remove(ev.id, e.currentTarget.closest("li")); });
     acts.appendChild(be); acts.appendChild(bd); li.appendChild(acts);
     return li;
   }
@@ -718,7 +759,9 @@
     } else {
       pets.push({ id: uid(), name: name, species: sp, birth: petForm.birth.value, breed: petForm.breed.value.trim().slice(0, 40), color: COLORS[pets.length % COLORS.length] });
     }
-    savePets(); closePetForm(); refreshAll(); toast("Elmentve ✔");
+    savePets(); refreshAll(); toast("Elmentve ✔");
+    flashOk(petForm.querySelector("button[type=submit]"));
+    setTimeout(closePetForm, 480);
   });
   $("#petDelete").addEventListener("click", function () {
     var p = pets.filter(function (x) { return x.id === editingPet; })[0];
@@ -927,7 +970,7 @@
   }
   function resBox(label, value, sub) {
     var d = el("div", "res");
-    d.appendChild(el("div", "rl", label)); d.appendChild(el("div", "rv", value));
+    d.appendChild(el("div", "rl", label)); var rv = el("div", "rv"); countUp(rv, value); d.appendChild(rv);
     if (sub) d.appendChild(el("div", "rs", sub));
     return d;
   }
@@ -1006,10 +1049,13 @@
       svg.appendChild(svgEl("text", { x: m.l, y: H - 10, "text-anchor": "start", "class": "ch-text" }, shortDate(pts[0].date)));
       svg.appendChild(svgEl("text", { x: W - m.r, y: H - 10, "text-anchor": "end", "class": "ch-text" }, shortDate(pts[pts.length - 1].date)));
       var d = pts.map(function (p, i) { return (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.kg).toFixed(1); }).join(" ");
-      svg.appendChild(svgEl("path", { d: d, "class": "ch-line" }));
+      var path = svgEl("path", { d: d, "class": "ch-line draw" });
+      svg.appendChild(path);
+      try { path.style.setProperty("--len", String(Math.ceil(path.getTotalLength()))); } catch (e) {}
     }
-    pts.forEach(function (p) {
+    pts.forEach(function (p, i) {
       var c = svgEl("circle", { cx: X(p.t).toFixed(1), cy: Y(p.kg).toFixed(1), r: 4.5, "class": "ch-dot" });
+      c.style.animationDelay = (0.5 + i * 0.07).toFixed(2) + "s";
       c.appendChild(svgEl("title", {}, shortDate(p.date) + ": " + kgFmt(p.kg) + " kg"));
       svg.appendChild(c);
     });
@@ -1057,8 +1103,10 @@
       var del = el("button", null, "Töröl"); del.type = "button";
       del.addEventListener("click", function () {
         if (!confirm("Törlöd ezt a mérést (" + kgFmt(w.kg) + " kg, " + shortDate(w.date) + ")?")) return;
-        weights = weights.filter(function (x) { return !(x.pet === w.pet && x.date === w.date); });
-        saveWeights(); renderWeights();
+        collapseRow(li, function () {
+          weights = weights.filter(function (x) { return !(x.pet === w.pet && x.date === w.date); });
+          saveWeights(); renderWeights();
+        });
       });
       acts.appendChild(del); li.appendChild(acts); ul.appendChild(li);
     });
@@ -1075,6 +1123,7 @@
     setWeight(p.name, date, Math.round(kg * 100) / 100);
     $("#wKg").value = "";
     toast("Mérés hozzáadva ✔");
+    flashOk($("#wForm button[type=submit]"), "Hozzáadva");
     renderWeights();
   });
   function openWeightFor(p) {
@@ -1115,6 +1164,7 @@
     };
     try { localStorage.setItem(CKEY, JSON.stringify(c)); toast("Elmentve ✔"); }
     catch (err) { toast("Nem sikerült menteni a böngészőbe."); }
+    flashOk(cform.querySelector("button[type=submit]"));
     renderContacts();
   });
   renderContacts();
@@ -1143,26 +1193,54 @@
   $("#wipeBtn2").addEventListener("click", wipeData);
 
   (function renderOperator() {
-    var site = window.SITE || {};
-    var parts = [];
-    if (site.operator) parts.push("Üzemeltető: " + site.operator);
-    if (site.address) parts.push(site.address);
-    var foot = $("#footOperator");
+    var site = window.SITE || {}, pv = site.provider || {};
+    function safeUrl(u) { return /^https:\/\//.test(String(u || "")) ? String(u) : ""; }
+    function safeMail(m) { return String(m || "").replace(/[^A-Za-z0-9@._+-]/g, ""); }
+    $("#year").textContent = String(new Date().getFullYear());
+    var brand = site.brand || pv.tradeName || pv.name || "";
+    if (brand) { $("#opName").textContent = brand; $("#copyName").textContent = brand; }
+    var credit = safeUrl(site.studioUrl);
+    if (credit) $("#creditCard").href = credit; else $("#creditCard").hidden = true;
+
+    // Impresszum: csak a kitöltött mezők jelennek meg
+    var list = $("#impList");
+    function row(label, value, href) {
+      if (!value) return;
+      list.appendChild(el("dt", null, label));
+      var dd = el("dd");
+      if (href) { var a = el("a", null, value); a.href = href; if (/^https:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } dd.appendChild(a); }
+      else dd.textContent = value;
+      list.appendChild(dd);
+    }
+    var web = safeUrl(pv.website);
+    row("Megnevezés", pv.name);
+    row("Kereskedelmi név", pv.tradeName);
+    row("Jogi forma", pv.form);
+    row("Székhely", pv.address);
+    row("Adószám", pv.taxNumber);
+    row("EVNY nyilvántartási szám", pv.evny);
+    row("Nyilvántartásba vevő hatóság", pv.authority);
+    row("Képviselő", pv.representative);
+    row("E-mail", pv.email, pv.email ? "mailto:" + safeMail(pv.email) : "");
+    row("Weboldal", web ? web.replace(/^https:\/\//, "") : "", web);
+    row("Tárhelyszolgáltató", pv.hosting);
+    if (!list.children.length) $("#sec-impressum").hidden = true;
+
+    // jogi oldal: kapcsolat sor
     var line = $("#contactLine");
-    if (site.operator || site.email || site.address) {
-      line.textContent = "";
-      line.appendChild(document.createTextNode(site.operator ? "Az oldal üzemeltetője: " + site.operator + (site.address ? ", " + String(site.address).replace(/[.\s]+$/, "") : "") + ". " : "Az oldal üzemeltetője: "));
-      if (site.email) {
-        line.appendChild(document.createTextNode("Kapcsolat: "));
-        var a = el("a", null, site.email);
-        a.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, "");
-        line.appendChild(a);
+    if (pv.name) {
+      var who = pv.name + (pv.form ? " " + pv.form : "") + (pv.tradeName ? " (" + pv.tradeName + ")" : "");
+      line.textContent = "Az oldal üzemeltetője és adatkezelési kapcsolattartója: " + who +
+        (pv.address ? ", " + String(pv.address).replace(/[.\s]+$/, "") : "") + ". ";
+      if (pv.email) {
+        line.appendChild(document.createTextNode("E-mail: "));
+        var ma = el("a", null, pv.email); ma.href = "mailto:" + safeMail(pv.email); line.appendChild(ma);
+        line.appendChild(document.createTextNode(". "));
       }
-      if (parts.length || site.email) {
-        foot.textContent = parts.join(" · ") + (site.email ? (parts.length ? " · " : "") : "");
-        if (site.email) { var fa = el("a", null, site.email); fa.href = "mailto:" + String(site.email).replace(/[^A-Za-z0-9@._+-]/g, ""); foot.appendChild(fa); }
-        foot.hidden = false;
-      }
+      var ia = el("a", null, "Impresszum"); ia.href = "#impressum";
+      line.appendChild(document.createTextNode("A teljes szolgáltatói adatok az "));
+      line.appendChild(ia);
+      line.appendChild(document.createTextNode("ban találhatók."));
     }
   })();
 
@@ -1184,6 +1262,10 @@
     b.querySelector("use").setAttribute("href", "#i-" + THEME_ICON[t]);
   }
   $("#themeBtn").addEventListener("click", function () {
+    if (!REDUCED.matches) {
+      document.documentElement.classList.add("theme-anim");
+      setTimeout(function () { document.documentElement.classList.remove("theme-anim"); }, 500);
+    }
     var next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
     if (next === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", next);
@@ -1416,6 +1498,25 @@
   }
 
   /* =====================================================
+     GÖRGETÉSRE MEGJELENŐ SZAKASZOK
+     ===================================================== */
+  (function () {
+    if (!("IntersectionObserver" in window) || REDUCED.matches) return;
+    var io = new IntersectionObserver(function (entries) {
+      var d = 0;
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.style.transitionDelay = Math.min(d, 4) * 70 + "ms";
+        d++;
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+    $$(".home-bottom .panel, .tips .tip, #view-health .panel, #view-poison .panel, #view-tools .panel, #view-legal .panel, .cal-layout .card, .foot .credit")
+      .forEach(function (n) { n.classList.add("reveal"); io.observe(n); });
+  })();
+
+  /* =====================================================
      MOBIL MENÜ: "Több" lap
      ===================================================== */
   function closeSheet() { $("#moreSheet").hidden = true; $("#moreBtn").setAttribute("aria-expanded", "false"); }
@@ -1444,7 +1545,7 @@
     var focusForm = false, scrollPlan = false, scrollTool = null, openPetNew = false;
     closeOverlays();
     if (h === "plan") { h = "health"; scrollPlan = true; }
-    if (h === "privacy" || h === "terms") { scrollTool = "#sec-" + h; h = "legal"; }
+    if (h === "privacy" || h === "terms" || h === "impressum") { scrollTool = "#sec-" + h; h = "legal"; }
     if (h === "feed" || h === "weight") { scrollTool = h === "feed" ? "#feedPanel" : "#weightPanel"; h = "tools"; }
     if (h === "food-dog" || h === "food-cat") { foodBrowser.setAnimal(h === "food-cat" ? "cat" : "dog"); h = "food"; }
     if (h === "cal-new") { h = "cal"; focusForm = true; }

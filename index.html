@@ -71,7 +71,7 @@
       <a href="#home" data-view="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Kezdőlap</span></a>
       <a href="#food" data-view="food"><svg class="ic" aria-hidden="true"><use href="#i-food"/></svg><span>Mit ehet?</span></a>
       <a href="#plants" data-view="plants"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg><span>Növények</span></a>
-      <a href="#health" data-view="health"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>Egészség &amp; Oltások</span></a>
+      <a href="#health" data-view="health" aria-label="Egészség és oltások"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>Egészség</span></a>
       <a href="#cal" data-view="cal"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Naptár</span></a>
       <a href="#tools" data-view="tools"><svg class="ic" aria-hidden="true"><use href="#i-tools"/></svg><span>Eszközök</span></a>
       <a href="#tips" data-view="tips"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Tippek</span></a>
@@ -674,7 +674,7 @@
   <!-- ============ JOGI TUDNIVALÓK ============ -->
   <section id="view-legal" class="view" hidden>
     <h1 class="vtitle">Jogi tudnivalók</h1>
-    <p class="muted small legal-toc"><a href="#privacy">Adatkezelés és sütik</a> · <a href="#terms">Felhasználási feltételek és felelősségkizárás</a></p>
+    <p class="muted small legal-toc"><a href="#privacy">Adatkezelés és sütik</a> · <a href="#terms">Felhasználási feltételek és felelősségkizárás</a> · <a href="#impressum">Impresszum</a></p>
 
     <article class="panel legal" id="sec-privacy">
       <h2>Adatkezelés és sütik</h2>
@@ -705,6 +705,7 @@
       <ul class="plain">
         <li><strong>Tárhely:</strong> az oldalt a Vercel Inc. szolgáltatja. A kiszolgálás során a tárhelyszolgáltató technikai adatokat (pl. IP-cím, böngésző típusa, időpont) naplózhat; ez az oldal megjelenítéséhez szükséges, a naptár- és profiladataidat viszont nem látja.</li>
         <li><strong>Térkép:</strong> az „Állatorvosi ügyelet a közelben” gomb csak akkor vezet a Google Térképre, ha rákattintasz. Ekkor a Google saját szabályai érvényesek.</li>
+        <li><strong>Impresszum és fejlesztő:</strong> a láblécben lévő hivatkozások a Koch Digital Studio oldalára vezetnek, csak ha rákattintasz. Ekkor az ő adatkezelési szabályaik érvényesek.</li>
         <li><strong>Telefonhívás:</strong> a hívás gomb a készüléked hívóalkalmazását indítja, az oldal nem látja a hívást.</li>
         <li><strong>Betűtípus és képek:</strong> az oldal saját szerverről tölti be őket, külső szolgáltatóhoz nem fordul.</li>
       </ul>
@@ -747,15 +748,31 @@
 
       <p class="muted small">Utolsó frissítés: 2026. november 28.</p>
     </article>
+
+    <article class="panel legal" id="sec-impressum">
+      <h2>Impresszum</h2>
+      <p>Az oldal szolgáltatójának adatai:</p>
+      <dl class="imp" id="impList"></dl>
+    </article>
   </section>
 </main>
 
 <footer class="foot">
   <p>Az oldalon található információk általános tájékoztatást szolgálnak, és nem helyettesítik az állatorvosi szakvéleményt. Kétség esetén kérdezd meg az állatorvosodat.</p>
   <p class="footlinks"><a href="#privacy">Adatkezelés és sütik</a><a href="#terms">Felhasználási feltételek</a><button type="button" id="wipeBtn" class="linkbtn">Tárolt adataim törlése</button></p>
-  <p class="small" id="footOperator" hidden></p>
+  <p class="small footop" id="footOperator">Üzemeltető: <span id="opName">Koch Digital Studio</span> · <a href="#impressum">Impresszum</a></p>
+  <a class="credit" id="creditCard" href="https://kochdigitalstudio.hu/?utm_source=gazdikucko&amp;utm_medium=referral&amp;utm_campaign=footer" target="_blank" rel="noopener">
+    <img class="credit-logo" src="img/koch-digital-studio.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
+    <span class="credit-text">
+      <span class="credit-k">A weboldalt tervezte és fejlesztette</span>
+      <span class="credit-n">Koch Digital Studio</span>
+      <span class="credit-d">Prémium weboldalak, webalkalmazások és digitális megoldások cégeknek.</span>
+    </span>
+    <span class="credit-cta">Profi weboldal készítéséért<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+  </a>
   <button id="installBtn" class="primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-phone2"/></svg>Telepítés a telefonra</button>
   <p id="iosHint" class="small" hidden>iPhone-on: koppints a Megosztás gombra, majd „Főképernyőhöz adás”.</p>
+  <p class="copyright small">© <span id="year">2026</span> <span id="copyName">Koch Digital Studio</span>. Minden jog fenntartva. A tartalom engedély nélkül nem másolható és nem terjeszthető.</p>
 </footer>
 
 <nav class="tabbar" aria-label="Fő navigáció">

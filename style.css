@@ -614,3 +614,46 @@ html.lock { overflow: hidden; }
 .evform h2 { font-size: 1.2rem; margin: 0 0 16px; padding-right: 44px; }
 .tip h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .fhead .fname { font-size: 1rem; line-height: 1.35; font-weight: 700; }
+
+/* ---------- lábléc: üzemeltető és fejlesztő ---------- */
+.footop { margin: 14px 0 0; }
+.footop a { color: var(--primary); font-weight: 600; text-underline-offset: 3px; }
+.credit {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  margin: 14px 0 6px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 18px; box-shadow: var(--shadow); text-decoration: none; color: var(--text);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.credit:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--line)); transform: translateY(-1px); }
+.credit-text { display: flex; flex-direction: column; gap: 2px; }
+.credit-k { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.credit-n { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; }
+.credit-d { font-size: .92rem; color: var(--muted); max-width: 52ch; }
+.credit-cta { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary); }
+.credit-cta .ic { width: 18px; height: 18px; vertical-align: 0; transition: transform .15s ease; }
+.credit:hover .credit-cta .ic { transform: translateX(3px); }
+.copyright { margin: 12px 0 0; }
+
+/* ---------- impresszum ---------- */
+.imp { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 10px 24px; margin: 8px 0 0; max-width: 78ch; }
+.imp dt { font-weight: 700; }
+.imp dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.imp a { color: var(--primary); }
+@media (max-width: 560px) { .imp { grid-template-columns: 1fr; gap: 2px; } .imp dd { margin-bottom: 10px; } }
+.credit-logo { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; display: block; background: #05070d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
+.credit-text { flex: 1; min-width: 200px; }
+.credit { justify-content: flex-start; }
+.credit-cta { margin-left: auto; }
+@media (max-width: 640px) { .credit-cta { margin-left: 0; flex-basis: 100%; } }
+
+/* ---------- célzott mozgás: megjelenés görgetésre, diagram, mentés, törlés ---------- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+@keyframes drawLine { from { stroke-dashoffset: var(--len, 1000); } to { stroke-dashoffset: 0; } }
+@keyframes dotIn { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+.ch-line.draw { stroke-dasharray: var(--len, 1000); animation: drawLine .95s cubic-bezier(.3, .7, .2, 1) both; }
+.ch-dot { transform-box: fill-box; transform-origin: center; animation: dotIn .35s ease both; }
+@keyframes okPop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.primary.ok-flash, .primary.ok-flash:hover { background: var(--ok); color: var(--on-primary); animation: okPop .3s ease both; opacity: 1; }
+.removing { transition: max-height .28s ease, opacity .2s ease, padding .28s ease, margin .28s ease, border-width .28s ease; max-height: 0 !important; opacity: 0; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; overflow: hidden; border-width: 0; }
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important; }
