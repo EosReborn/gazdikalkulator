@@ -386,3 +386,31 @@ label input:focus, label select:focus, label textarea:focus, #q:focus, .qinput:f
 }
 
 .contacts summary .ic { margin-right: 8px; }
+
+/* ---------- letisztult lista (Mit ehet? / Növények) ---------- */
+#view-food, #view-plants { max-width: 860px; margin-left: auto; margin-right: auto; }
+.flist { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.frow { display: flex; gap: 14px; align-items: flex-start; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+.frow:last-child { border-bottom: 0; }
+.frow .emoji { font-size: 1.5rem; width: 34px; text-align: center; line-height: 1.3; flex-shrink: 0; }
+.fbody { flex: 1; min-width: 0; }
+.fhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px 12px; flex-wrap: wrap; }
+.fhead h3 { margin: 0; font-size: 1rem; line-height: 1.35; }
+.fhead .badge { flex-shrink: 0; }
+.fbody p { margin: 4px 0 0; font-size: .92rem; color: var(--muted); }
+.flist .empty { padding: 30px 18px; }
+.moreRow { text-align: center; margin: 18px 0 8px; }
+.moreRow .ghost { padding: 11px 22px; }
+#count, #pCount { font-weight: 600; color: var(--text); margin: 14px 0 10px; }
+@media (max-width: 560px) {
+  .alert { font-size: .85rem; padding: 10px 12px; }
+  .toolbar { gap: 8px; }
+  #q, .qinput { flex: 1 1 100%; padding: 11px 14px; }
+  .toolbar .seg { flex: 1 1 0; }
+  .toolbar .seg button { flex: 1; padding: 10px 8px; }
+  .toolbar .groupSel { flex: 1 1 0; min-width: 0; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex-shrink: 0; }
+  .frow { padding: 13px 14px; gap: 12px; }
+}
