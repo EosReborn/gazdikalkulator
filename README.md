@@ -10,5 +10,5 @@
 
 Nincs build és nincs szerver: sima HTML/CSS/JS, az adatok a böngészőben (localStorage) tárolódnak. Telepíthető alkalmazásként (PWA) is használható.
 
-Arculat: `#72967C` zöld, `#D49B65` narancs, `#FAF6EF` krém, Nunito betűtípus (OFL licenc, `fonts/`).
+Arculat: `#72967C` zöld, `#D49B65` narancs, `#FAF6EF` krém, Inter betűtípus (OFL licenc, `fonts/`).
 Az étel- és növényadatok a `data/` mappában vannak. Közzététel előtt érdemes állatorvossal ellenőriztetni.
