@@ -438,8 +438,8 @@
     var bdn = el("button", null, "Elvégezve"); bdn.type = "button";
     bdn.title = "Bejegyzés az oltási könyvbe";
     bdn.addEventListener("click", function () { openRecForm({ pet: ev.pet, type: ev.type, date: date ? ymd(date) : ev.date }); });
-    var be = el("button", null, "Szerkeszt"); be.type = "button"; be.addEventListener("click", function () { startEdit(ev.id); });
-    var bd = el("button", null, "Töröl"); bd.type = "button"; bd.addEventListener("click", function (e) { remove(ev.id, e.currentTarget.closest("li")); });
+    var be = el("button", null, "Szerkesztés"); be.type = "button"; be.addEventListener("click", function () { startEdit(ev.id); });
+    var bd = el("button", null, "Törlés"); bd.type = "button"; bd.addEventListener("click", function (e) { remove(ev.id, e.currentTarget.closest("li")); });
     acts.appendChild(bdn); acts.appendChild(be); acts.appendChild(bd); li.appendChild(acts);
     return li;
   }
@@ -601,9 +601,23 @@
 
   function icsEsc(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
   function fold(line) {
-    var out = [], s = line;
-    while (s.length > 70) { out.push(s.slice(0, 70)); s = " " + s.slice(70); }
-    out.push(s); return out.join("\r\n");
+    // az iCalendar szabvány szerint egy sor legfeljebb 75 BÁJT (nem karakter); a folytatósor szóközzel kezdődik
+    var out = [], cur = "", bytes = 0, limit = 75;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charCodeAt(i), ch = line.charAt(i), n;
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < line.length) { ch += line.charAt(++i); n = 4; }
+      else n = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+      if (bytes + n > limit) { out.push(cur); cur = " "; bytes = 1; limit = 75; }
+      cur += ch; bytes += n;
+    }
+    out.push(cur); return out.join("\r\n");
+  }
+  // Hónap végi (29–31.) és szökőnapi ismétlődést az iCalendar RRULE másképp kezeli, mint az oldal naptára
+  // (ott a rövidebb hónap utolsó napjára esik), ezért ezeket konkrét előfordulásokra bontjuk.
+  function needsExpand(ev) {
+    var step = REPEAT_MONTHS[ev.repeat], s = parse(ev.date);
+    if (!step) return false;
+    return step < 12 ? s.getDate() >= 29 : (s.getMonth() === 1 && s.getDate() === 29);
   }
   function stamp() {
     var n = new Date();
@@ -613,27 +627,36 @@
   $("#exportIcs").addEventListener("click", function () {
     if (!events.length) return toast("Előbb vegyél fel egy eseményt.");
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GazdiKucko//HU", "CALSCALE:GREGORIAN", "X-WR-CALNAME:GazdiKuckó"];
-    events.forEach(function (ev) {
-      var d = ev.date.replace(/-/g, "");
+    var t0 = today(), horizon = new Date(t0.getFullYear() + 2, t0.getMonth(), t0.getDate());
+    function pushEvent(ev, dateStr, uid, rrule) {
+      var d = dateStr.replace(/-/g, "");
       var summary = ev.pet + ": " + ev.type;
-      L.push("BEGIN:VEVENT", "UID:" + ev.id + "@gondozo.local", "DTSTAMP:" + stamp());
+      L.push("BEGIN:VEVENT", "UID:" + uid + "@gazdikucko.hu", "DTSTAMP:" + stamp());
       if (ev.time) {
-        var end = new Date(parse(ev.date)); end.setHours(+ev.time.slice(0, 2) + 1, +ev.time.slice(3, 5));
+        var end = new Date(parse(dateStr)); end.setHours(+ev.time.slice(0, 2) + 1, +ev.time.slice(3, 5));
         L.push("DTSTART:" + d + "T" + ev.time.replace(":", "") + "00");
         L.push("DTEND:" + end.getFullYear() + pad(end.getMonth() + 1) + pad(end.getDate()) + "T" + pad(end.getHours()) + pad(end.getMinutes()) + "00");
       } else {
-        var nx = new Date(parse(ev.date)); nx.setDate(nx.getDate() + 1);
+        var nx = new Date(parse(dateStr)); nx.setDate(nx.getDate() + 1);
         L.push("DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate()));
       }
       L.push("SUMMARY:" + icsEsc(summary));
       if (ev.note) L.push("DESCRIPTION:" + icsEsc(ev.note));
-      if (ev.repeat === "yearly") L.push("RRULE:FREQ=YEARLY");
-      else if (REPEAT_MONTHS[ev.repeat]) L.push("RRULE:FREQ=MONTHLY;INTERVAL=" + REPEAT_MONTHS[ev.repeat]);
+      if (rrule) L.push(rrule);
       L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(summary), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT");
+    }
+    var expanded = 0;
+    events.forEach(function (ev) {
+      if (needsExpand(ev)) {
+        expanded++;
+        occurrences(ev, t0, horizon).forEach(function (d) { var k = ymd(d); pushEvent(ev, k, ev.id + "-" + k.replace(/-/g, ""), ""); });
+      } else if (ev.repeat === "yearly") pushEvent(ev, ev.date, ev.id, "RRULE:FREQ=YEARLY");
+      else if (REPEAT_MONTHS[ev.repeat]) pushEvent(ev, ev.date, ev.id, "RRULE:FREQ=MONTHLY;INTERVAL=" + REPEAT_MONTHS[ev.repeat]);
+      else pushEvent(ev, ev.date, ev.id, "");
     });
     L.push("END:VCALENDAR");
     download("gazdikucko-naptar.ics", "text/calendar", L.map(fold).join("\r\n") + "\r\n");
-    toast("Nyisd meg a letöltött fájlt, és add hozzá a naptáradhoz.");
+    toast(expanded ? "Nyisd meg a letöltött fájlt. A hónap végi ismétlődések a következő 2 évre kerültek be." : "Nyisd meg a letöltött fájlt, és add hozzá a naptáradhoz.");
   });
 
   /* =====================================================
@@ -1051,9 +1074,9 @@
     var notes = el("ul", "feednotes");
     [
       "Ez kiindulási érték. 2–4 hét alatt figyeld a testsúlyt és az alkatot (a bordák könnyen kitapinthatók, de nem látszanak), és 10%-os lépésekben igazíts.",
-      "A tápgyártó csomagoláson szereplő etetési táblázata eltérhet. Tápváltásnál fokozatosan, 7–10 nap alatt térj át."
+      "A csomagoláson szereplő etetési táblázat eltérhet. Tápváltásnál fokozatosan, 7–10 nap alatt térj át."
     ].forEach(function (t) { notes.appendChild(el("li", null, t)); });
-    if (young) notes.appendChild(el("li", null, "Növendék állatot nem fogyasztunk. Nagytestű kutyafajták kölykeinél a túl gyors növekedés ártalmas, ezért az adagot állatorvossal egyeztesd."));
+    if (young) notes.appendChild(el("li", null, "Növésben lévő állatnál nem alkalmazunk fogyókúrát. Nagytestű kutyafajták kölykeinél a túl gyors növekedés ártalmas, ezért az adagot állatorvossal egyeztesd."));
     if (r.goal === "lose") notes.appendChild(el("li", null, "Fogyókúrát állatorvos felügyeletével végezz. Macskánál a túl gyors fogyás veszélyes (májelzsírosodás), a cél kb. heti 0,5–2% testsúlycsökkenés."));
     if (o.age === "senior" && cat) notes.appendChild(el("li", null, "Idős macskáknál az energiaigény egyénenként nagyon eltérő, a testsúly-változást érdemes követni."));
     notes.appendChild(el("li", null, "Vemhes, szoptató vagy beteg állat energiaigénye más: ilyenkor az állatorvos adja meg az adagot."));
@@ -1080,12 +1103,16 @@
     var kgs = pts.map(function (p) { return p.kg; });
     var min = Math.min.apply(null, kgs), max = Math.max.apply(null, kgs);
     var pad = Math.max((max - min) * 0.15, 0.5);
-    var lo = Math.max(0, min - pad), hi = max + pad;
+    // "kerek" tengelylépés (1, 2, 5 × 10^n), hogy a tengelyfeliratok szép számok legyenek
+    var rawStep = (max - min + 2 * pad) / 4, mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10)), nrm = rawStep / mag;
+    var step = (nrm <= 1 ? 1 : nrm <= 2 ? 2 : nrm <= 5 ? 5 : 10) * mag;
+    var lo = Math.max(0, Math.floor((min - pad) / step + 1e-9) * step), hi = Math.ceil((max + pad) / step - 1e-9) * step;
+    var nTicks = Math.round((hi - lo) / step);
     var t0 = pts[0].t, t1 = pts[pts.length - 1].t;
     var X = function (t) { return t1 === t0 ? m.l + (W - m.l - m.r) / 2 : m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r); };
     var Y = function (v) { return m.t + (hi - v) / (hi - lo) * (H - m.t - m.b); };
-    for (var i = 0; i <= 4; i++) {
-      var v = lo + (hi - lo) * i / 4, y = Y(v);
+    for (var i = 0; i <= nTicks; i++) {
+      var v = lo + step * i, y = Y(v);
       svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, "class": "ch-grid" }));
       svg.appendChild(svgEl("text", { x: m.l - 6, y: y + 4, "text-anchor": "end", "class": "ch-text" }, kgFmt(v)));
     }
@@ -1135,7 +1162,7 @@
       if (ref && ref.kg > 0) {
         var pct = (last.kg - ref.kg) / ref.kg * 100;
         if (Math.abs(pct) >= 10) {
-          var n = el("div", "notice", "Az elmúlt 30 napban " + (pct > 0 ? "+" : "−") + Math.abs(Math.round(pct)) + "%-ot változott a testsúly. Ha ez nem szándékos (nem fogyókúra), érdemes megmutatni az állatorvosnak.");
+          var n = el("div", "notice", "Az elmúlt 30 napban " + Math.abs(Math.round(pct)) + "%-kal " + (pct > 0 ? "nőtt" : "csökkent") + " a testsúly. Ha ez nem szándékos (nem fogyókúra), érdemes megmutatni az állatorvosnak.");
           sum.appendChild(n);
         }
       }
@@ -1146,7 +1173,7 @@
       li.appendChild(el("div", "t", kgFmt(w.kg) + " kg"));
       li.appendChild(el("div", "meta", fmt(parse(w.date))));
       var acts = el("div", "acts");
-      var del = el("button", null, "Töröl"); del.type = "button";
+      var del = el("button", null, "Törlés"); del.type = "button";
       del.addEventListener("click", function () {
         if (!confirm("Törlöd ezt a mérést (" + kgFmt(w.kg) + " kg, " + shortDate(w.date) + ")?")) return;
         collapseRow(li, function () {
@@ -1228,7 +1255,7 @@
     try { localStorage.setItem(NKEY, "1"); } catch (e) {}
   });
   function wipeData() {
-    if (!confirm("Biztosan törlöd az oldal által a böngésződben tárolt összes adatot (állatok, események, testsúlyok, telefonszámok)? Ezt nem lehet visszavonni. Törlés előtt érdemes a Naptár oldalon „Mentés fájlba” biztonsági mentést készíteni.")) return;
+    if (!confirm("Biztosan törlöd az oldal által a böngésződben tárolt összes adatot (állatok, események, testsúlyok, oltási könyv bejegyzések, telefonszámok)? Ezt nem lehet visszavonni. Törlés előtt érdemes a Naptár oldalon „Mentés fájlba” biztonsági mentést készíteni.")) return;
     ALL_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     events = []; pets = []; weights = []; records = []; petFilter = null; selected = null;
     toast("Az összes tárolt adat törölve.");
@@ -1601,8 +1628,8 @@
       tr.appendChild(el("td", null, r.vet || ""));
       tr.appendChild(el("td", null, r.next ? shortDate(r.next) : ""));
       var act = el("td", "noprint"), box = el("div", "acts");
-      var be = el("button", null, "Szerkeszt"); be.type = "button"; be.addEventListener("click", function () { openRecForm(r); });
-      var bd = el("button", null, "Töröl"); bd.type = "button";
+      var be = el("button", null, "Szerkesztés"); be.type = "button"; be.addEventListener("click", function () { openRecForm(r); });
+      var bd = el("button", null, "Törlés"); bd.type = "button";
       bd.addEventListener("click", function () {
         if (!confirm("Törlöd ezt a bejegyzést (" + r.type + ", " + shortDate(r.date) + ")?")) return;
         collapseRow(tr, function () { records = records.filter(function (x) { return x.id !== r.id; }); saveRecords(); renderRecord(); });
