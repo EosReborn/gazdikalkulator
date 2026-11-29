@@ -1802,11 +1802,12 @@
     else if (scrollTool) $(scrollTool).scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
     if (!firstRoute) {
-      var hd = document.querySelector("#view-" + h + " h1");
+      var hd = document.querySelector("#view-" + h + " h1, #view-" + h + " .vtitle");
       if (hd) { hd.setAttribute("tabindex", "-1"); hd.focus({ preventScroll: true }); }
     }
     firstRoute = false;
-    document.title = (h === "home" ? "" : ({ food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", legal: "Jogi tudnivalók – ", record: "Oltási könyv – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " })[h]) + "GazdiKuckó";
+    var T = { food: "Mit ehet? – ", plants: "Mérgező növények – ", poison: "Mérgezés gyanúja – ", tools: "Eszközök – ", legal: "Jogi tudnivalók – ", record: "Oltási könyv – ", health: "Egészség & Oltások – ", cal: "Naptár – ", tips: "Tippek – " };
+    document.title = h === "home" ? "GazdiKuckó – mit ehet a kutya és a macska, oltások, naptár" : (T[h] || "") + "GazdiKuckó";
   }
   window.addEventListener("hashchange", route);
 

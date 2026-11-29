@@ -1,5 +1,5 @@
 // Service worker: azonnal a gyorsítótárból szolgál (gyors, offline is működik), közben a háttérben frissít (stale-while-revalidate).
-var CACHE = "gazdikucko-v8";
+var CACHE = "gazdikucko-v9";
 var ASSETS = ["./", "index.html", "style.css", "app.js", "data/foods.js", "data/plants.js", "data/site.js", "manifest.webmanifest",
   "fonts/inter-latin-wght-normal.woff2", "fonts/inter-latin-ext-wght-normal.woff2",
   "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.webp", "icons/logo-dark.webp", "img/hero.webp", "img/hero.jpg"];

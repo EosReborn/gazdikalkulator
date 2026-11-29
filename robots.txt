@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gazdikalkulator.vercel.app/sitemap.xml
